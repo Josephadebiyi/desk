@@ -1,4 +1,4 @@
-import { Camera, Check, CreditCard, Database, Download, Languages, Mail, MessageCircle, MessageSquareText, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Camera, Check, CreditCard, Database, Download, Languages, Mail, MessageSquareText, Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, apiChurch, apiUrl } from '../lib/api'
@@ -8,6 +8,7 @@ import { Connections } from './Connections'
 import { useSession } from '../lib/session'
 import { supabase } from '../lib/supabase'
 import { GoogleMeetLogo } from '../components/GoogleMeet'
+import { WhatsAppLogo } from '../components/WhatsApp'
 import { PageHead, Tabs, planName, tEnum } from './kit'
 import { confirmAction, withConfirm } from './confirm'
 import { defaultSmsSender, SMS_SENDER_MAX, validSmsSender } from '../lib/smsSender'
@@ -429,6 +430,12 @@ function Structure() {
   const { t } = useT()
   return (
     <div className="d-two">
+      <section className="d-panel d-span-2 st-setup">
+        <p>{t('setup.again')}</p>
+        <Link className="d-btn" to="/dashboard?setup=1">
+          {t('setup.open')}
+        </Link>
+      </section>
       <ListEditor title={t('settings.structure.branches')} items={settings.branches} onChange={(branches) => updateSettings({ branches })} placeholder={t('settings.structure.addBranch')} />
       <ListEditor title={t('settings.structure.departments')} items={settings.departments} onChange={(departments) => updateSettings({ departments })} placeholder={t('settings.structure.addDept')} />
       <ListEditor title={t('settings.structure.funds')} items={settings.funds} onChange={(funds) => updateSettings({ funds })} placeholder={t('settings.structure.addFund')} />
@@ -597,8 +604,8 @@ interface PromoOffer {
 
 const PLANS: { id: PlanId; price: number; points: number }[] = [
   { id: 'essentials', price: 8, points: 6 },
-  { id: 'plus', price: 19.99, points: 5 },
-  { id: 'max', price: 39.99, points: 5 },
+  { id: 'plus', price: 19.99, points: 6 },
+  { id: 'max', price: 39.99, points: 6 },
 ]
 
 function Plan() {
@@ -956,7 +963,7 @@ function Integrations() {
   const items = [
     { icon: <GoogleMeetLogo size={26} />, id: 'meet', name: 'Google Meet' },
     { icon: <MessageSquareText size={22} />, id: 'sms', name: 'SMS' },
-    { icon: <MessageCircle size={22} />, id: 'whatsapp', name: 'WhatsApp Business' },
+    { icon: <WhatsAppLogo size={26} />, id: 'whatsapp', name: 'WhatsApp Business' },
     { icon: <Mail size={22} />, id: 'email', name: t('settings.int.emailName') },
     { icon: <CreditCard size={22} />, id: 'payments', name: 'ZionDesk Payments' },
   ]

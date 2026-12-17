@@ -29,8 +29,10 @@ import QRCode from 'qrcode'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Nav from './components/Nav'
+import GrainField from './components/GrainField'
 import DashboardPreview from './dashboard/DashboardPreview'
 import { GoogleMeetLogo } from './components/GoogleMeet'
+import { WhatsAppLogo } from './components/WhatsApp'
 import { startTrial, TRIAL_DAYS, type TrialResult } from './lib/trial'
 import { Icon3D, IconCanvas, type IconName } from './components/Icons3D'
 import { Flyer, flyerName, flyerSample, FLYER_TEMPLATES, type FlyerId } from './components/Flyers'
@@ -38,6 +40,7 @@ import { Reveal } from './components/ui'
 import { getLocale, useT } from './i18n'
 import { BASE_CURRENCY, formatMoney, guessCurrency, planPrice, priceWithLocal } from './lib/currency'
 import type { PlanKey } from './lib/plans'
+import './landing.css'
 
 /** Escape user text before putting it into a translated HTML string. */
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -66,32 +69,9 @@ const PHOTO = {
   communion: 38786011,
 }
 
-/* ───────────────────────── Decorative shapes ───────────────────────── */
-
-function Sparkle({ className = '' }: { className?: string }) {
-  return (
-    <svg className={`sparkle ${className}`} viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z" />
-    </svg>
-  )
-}
-
-function Burst({ className = '', points = 14 }: { className?: string; points?: number }) {
-  const d = Array.from({ length: points * 2 }, (_, i) => {
-    const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2
-    const r = i % 2 ? 34 : 50
-    return `${50 + Math.cos(a) * r},${50 + Math.sin(a) * r}`
-  }).join(' ')
-  return (
-    <svg className={`burst ${className}`} viewBox="0 0 100 100" aria-hidden="true">
-      <polygon points={d} />
-    </svg>
-  )
-}
-
-/** Inline word set in a coloured pill, like the reference headlines. */
-function Pill({ children, tone = 'lime' }: { children: ReactNode; tone?: 'lime' | 'purple' | 'ink' }) {
-  return <span className={`hl hl-${tone}`}>{children}</span>
+/** The italic half of a headline. */
+function Em({ children }: { children: ReactNode }) {
+  return <span className="accent-text">{children}</span>
 }
 
 function EmailCapture({ cta, dark = false }: { cta?: string; dark?: boolean }) {
@@ -203,7 +183,7 @@ function Hero() {
   const ease = [0.22, 1, 0.36, 1] as const
   return (
     <section className="hero2" id="top">
-      <div className="hero2-glow" aria-hidden="true" />
+      <GrainField tone="night" seed={0.6} />
       <div className="container hero2-inner">
         <motion.span
           className="badge"
@@ -234,10 +214,10 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
         >
-          <Link className="btn btn-ink" to="/register">
+          <Link className="btn btn-white" to="/register">
             {t('site.hero.cta')}
           </Link>
-          <a className="btn btn-white" href="#ministries">
+          <a className="btn btn-glass" href="#ministries">
             {t('site.hero.see')}
           </a>
         </motion.div>
@@ -365,9 +345,8 @@ function Trust() {
     <section className="trust container">
       <p>{t('site.trust')}</p>
       <div className="trust-row">
-        {names.map((n, i) => (
+        {names.map((n) => (
           <span key={n} className="trust-logo">
-            <i className={`tl tl-${i % 3}`} />
             {n}
           </span>
         ))}
@@ -460,23 +439,19 @@ function Timeline() {
         <p>
           {t('site.timeline.sub')}
         </p>
-        <a className="btn btn-lime" href="#bento">
+        <a className="btn btn-ink" href="#bento">
           {t('site.timeline.cta')}
         </a>
       </Reveal>
       <div className="timeline">
-        <span className="timeline-line" aria-hidden="true" />
-        {steps.map((s, i) => (
+        {steps.map((s) => (
           <Reveal key={s.title} delay={0.05}>
-            <div className="tl-node" aria-hidden="true">
-              {i + 1}
-            </div>
             <div className="tl-card">
               <div>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </div>
-              {s.ui}
+              <div className="tl-stage">{s.ui}</div>
             </div>
           </Reveal>
         ))}
@@ -527,6 +502,7 @@ function Counter({ to, prefix = '', suffix = '', decimals = 0 }: {
 
 function Stats() {
   const { t } = useT()
+  const from = planPrice('essentials', BASE_CURRENCY).amount
   return (
     <section className="section-tight container">
       <Reveal className="center-head small">
@@ -553,7 +529,7 @@ function Stats() {
         </div>
         <div className="stat">
           <b>
-            <Counter to={8} prefix="$" />
+            <Counter to={from} prefix="$" decimals={from % 1 ? 2 : 0} />
           </b>
           <span>{t('site.stats.perMonth')}</span>
         </div>
@@ -564,10 +540,10 @@ function Stats() {
 
 /* ───────────────────────── Bento (reference #1) ───────────────────────── */
 
-const TILES: { icon: IconName; plus?: boolean; meet?: boolean }[] = [
+const TILES: { icon: IconName; plus?: boolean; meet?: boolean; whatsapp?: boolean }[] = [
   { icon: 'church' },
   { icon: 'finance' },
-  { icon: 'messaging' },
+  { icon: 'messaging', whatsapp: true },
   { icon: 'email' },
   { icon: 'events', meet: true },
   { icon: 'community' },
@@ -583,7 +559,7 @@ function Bento() {
       <div className="split-head">
         <Reveal>
           <h2>
-            {t('site.bento.h2a')} <Pill>{t('site.bento.pill')}</Pill>
+            {t('site.bento.h2a')} <Em>{t('site.bento.pill')}</Em>
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
@@ -603,6 +579,11 @@ function Bento() {
                     <GoogleMeetLogo size={16} />
                   </span>
                 )}
+                {tile.whatsapp && (
+                  <span className="tile-meet">
+                    <WhatsAppLogo size={18} />
+                  </span>
+                )}
                 <Icon3D name={tile.icon} className="tile-icon" />
                 <span>{t(`site.bento.tiles.${tile.icon}`)}</span>
               </div>
@@ -611,7 +592,7 @@ function Bento() {
         </div>
         <Reveal delay={0.15} className="bento-cta-wrap">
           <a className="bento-cta" href="#ministries">
-            <Burst className="bento-burst" />
+            <GrainField tone="dusk" seed={2.4} />
             <h3>
               {t('site.bento.cta1')}
               <br />
@@ -620,7 +601,7 @@ function Bento() {
               {t('site.bento.cta3')}
             </h3>
             <span className="arrow-box">
-              <ArrowUpRight size={34} />
+              <ArrowUpRight size={26} />
             </span>
           </a>
         </Reveal>
@@ -719,7 +700,7 @@ function DashView({ id }: { id: ViewId }) {
             <small>{t('site.product.msg.to')}</small>
           </div>
           <span className="dash-btn">
-            <Send size={13} /> {t('site.product.msg.send')}
+            <WhatsAppLogo size={14} mono /> {t('site.product.msg.send')}
           </span>
         </div>
         <div className="dash-msgs">
@@ -863,6 +844,7 @@ function Product() {
   const [active, setActive] = useState<ViewId>('members')
   return (
     <section className="product" id="ministries">
+      <GrainField tone="dusk" seed={4.1} />
       <div className="container">
         <Reveal className="center-head on-dark">
           <h2>{t('site.product.h2')}</h2>
@@ -995,13 +977,12 @@ function DesignStudio() {
   const qr = useQr('https://ziondesk.com/events/worship-night')
   return (
     <section className="studio-band" id="design">
-      <Burst className="studio-burst b1" />
-      <Burst className="studio-burst b2" points={10} />
+      <GrainField tone="lime" seed={1.3} />
       <div className="container studio">
         <Reveal className="studio-copy">
           <span className="kicker dark">{t('site.studio.kicker')}</span>
           <h2>
-            {t('site.studio.h2a')} <Pill tone="purple">{t('site.studio.pill1')}</Pill> {t('site.studio.h2b')} <Pill tone="ink">{t('site.studio.pill2')}</Pill>
+            {t('site.studio.h2a')} {t('site.studio.pill1')} {t('site.studio.h2b')} <Em>{t('site.studio.pill2')}</Em>
           </h2>
           <p>
             {t('site.studio.sub')}
@@ -1084,11 +1065,6 @@ function Giving() {
               {t('site.give.h2a')} <span className="accent-text">{t('site.give.h2b')}</span>
             </h2>
           </Reveal>
-          <div className="give-deco" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
         </div>
         <div className="give-grid">
           <Reveal className="g-card g-dark">
@@ -1194,7 +1170,6 @@ function Testimonials() {
               <img src={px(p, 500)} alt="" loading="lazy" />
             </div>
           ))}
-          <Sparkle className="circles-star" />
         </Reveal>
         <Reveal delay={0.1} className="people-copy">
           <h2>{t('site.quotes.h2')}</h2>
@@ -1228,9 +1203,9 @@ function Testimonials() {
 /* ───────────────────────── Pricing (reference #1 calculator) ───────────────────────── */
 
 const PLANS = [
-  { id: 'essentials', name: 'Essentials', price: '8', cents: '', tone: 'plain' },
-  { id: 'plus', name: 'Ministry Plus', price: '19', cents: '99', tone: 'lime' },
-  { id: 'max', name: 'Ministry Max', price: '39', cents: '99', tone: 'dark' },
+  { id: 'essentials', name: 'Essentials', tone: 'glass' },
+  { id: 'plus', name: 'Ministry Plus', tone: 'solid' },
+  { id: 'max', name: 'Ministry Max', tone: 'glass' },
 ] as const
 
 function Pricing() {
@@ -1249,6 +1224,7 @@ function Pricing() {
   }
   return (
     <section className="pricing-band" id="pricing">
+      <GrainField tone="dusk" seed={5.2} />
       <div className="container">
         <Reveal className="center-head on-dark">
           <span className="kicker">{t('site.pricing.kicker')}</span>
@@ -1276,11 +1252,14 @@ function Pricing() {
                 <ul>
                   {t(`site.pricing.${p.id}.f`).split('|').map((f) => (
                     <li key={f}>
-                      <Check size={15} strokeWidth={3} /> {f}
+                      <span>
+                        {f.includes('WhatsApp') && <WhatsAppLogo size={15} className="plan-wa" />} {f}
+                      </span>{' '}
+                      <Check size={16} strokeWidth={2.25} aria-hidden="true" />
                     </li>
                   ))}
                 </ul>
-                <Link className={`btn btn-block ${p.tone === 'plain' ? 'btn-ink' : 'btn-lime'}`} to={`/register?plan=${p.id}`}>
+                <Link className={`btn btn-block ${p.tone === 'solid' ? 'btn-ink' : 'btn-white'}`} to={`/register?plan=${p.id}`}>
                   {t('site.pricing.cta')}
                 </Link>
               </div>
@@ -1298,42 +1277,44 @@ const FAQS = [1, 2, 3, 4, 5, 6]
 
 function FAQ() {
   const { t } = useT()
-  const [open, setOpen] = useState<number | null>(0)
+  const [open, setOpen] = useState<number | null>(null)
   return (
     <section className="section container" id="faq">
-      <div className="faq">
-        <Reveal>
-          <h2>{t('site.faq.h2')}</h2>
-          <p className="faq-sub">{t('site.faq.sub')}</p>
-        </Reveal>
-        <div className="faq-list">
-          {FAQS.map((n, i) => {
-            const isOpen = open === i
-            return (
-              <div key={n} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
-                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
-                  <span>{t(`site.faq.q${n}`)}</span>
-                  <motion.span className="faq-plus" animate={{ rotate: isOpen ? 45 : 0 }}>
-                    <Plus size={18} />
-                  </motion.span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      className="faq-a"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <p>{t(`site.faq.a${n}`, { days: TRIAL_DAYS })}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )
-          })}
-        </div>
+      <Reveal className="faq-head">
+        <h2>{t('site.faq.h2')}</h2>
+        <p className="faq-sub">{t('site.faq.sub')}</p>
+      </Reveal>
+      <div className="faq-cols">
+        {[FAQS.slice(0, 3), FAQS.slice(3)].map((col) => (
+          <div key={col[0]} className="faq-list">
+            {col.map((n) => {
+              const isOpen = open === n
+              return (
+                <div key={n} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : n)}>
+                    <span>{t(`site.faq.q${n}`)}</span>
+                    <motion.span className="faq-plus" animate={{ rotate: isOpen ? 45 : 0 }}>
+                      <Plus size={18} />
+                    </motion.span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        className="faq-a"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <p>{t(`site.faq.a${n}`, { days: TRIAL_DAYS })}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )
+            })}
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -1346,13 +1327,11 @@ function FinalCTA() {
   return (
     <section className="final">
       <div className="container final-inner">
-        <Sparkle className="final-star" />
         <Reveal>
           <h2>{t('site.final.h2', { days: TRIAL_DAYS })}</h2>
           <p className="final-sub">{t('site.final.sub')}</p>
           <EmailCapture dark />
         </Reveal>
-        <Icon3D name="giving" className="final-icon" />
       </div>
     </section>
   )
@@ -1371,7 +1350,6 @@ function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src="/brand/logo-lime.webp" alt="ZionDesk" className="footer-logo" />
             <p>{t('site.footer.tagline')}</p>
             <form
               className="footer-sub"
@@ -1403,8 +1381,9 @@ function Footer() {
             {t('site.footer.help')} <a href="mailto:hello@ziondesk.com">{t('site.footer.contact')}</a>
           </h3>
         </div>
+        <img src="/brand/logo-lime.webp" alt="" className="footer-mark" loading="lazy" />
         <div className="footer-base">
-          <span>{t('site.footer.rights', { year: new Date().getFullYear() })}</span>
+          <span>{t('site.footer.rights', { year: String(new Date().getFullYear()) })}</span>
           <span>
             {t('site.footer.photos')}{' '}
             <a href="https://www.pexels.com" target="_blank" rel="noreferrer">
@@ -1419,7 +1398,7 @@ function Footer() {
 
 export default function App() {
   return (
-    <>
+    <div className="site">
       <Nav />
       <main>
         <Hero />
@@ -1435,10 +1414,13 @@ export default function App() {
         <Testimonials />
         <Pricing />
         <FAQ />
-        <FinalCTA />
       </main>
-      <Footer />
+      <div className="closing">
+        <GrainField tone="night" seed={3.3} />
+        <FinalCTA />
+        <Footer />
+      </div>
       <IconCanvas />
-    </>
+    </div>
   )
 }

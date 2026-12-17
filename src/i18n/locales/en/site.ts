@@ -23,7 +23,8 @@ export default {
     chat1: '12 first-time visitors on Sunday. I’ve assigned follow-ups to the welcome team.',
     chat2: 'Sunday offering: <b>{amount}</b> received. Receipts sent to 96 givers ✓',
   },
-  metaTitle: 'ZionDesk — Church management made simple',
+  metaTitle: 'All-in-One Church Management Software | ZionDesk',
+  metaDesc: 'Members, giving, events and WhatsApp, email and text messages in one place. ZionDesk runs the admin so your team can focus on people. From {price} a month.',
   trust: "Built for churches of every size and tradition",
   trustTypes: "Pentecostal|Baptist|Anglican|Catholic parishes|Methodist|Non-denominational|House fellowships",
   timeline: {
@@ -41,7 +42,7 @@ export default {
   bento: {
     h2a: 'Everything your church needs,', pill: 'all in one',
     sub: 'Replace the spreadsheets, group chats and five separate apps. One login for your whole ministry team.',
-    tiles: { church: 'All-in-one hub', finance: 'Finance & reports', messaging: 'SMS & messaging', email: 'Email campaigns', events: 'Events & meetings', community: 'Groups & volunteers', design: 'Flyers & posters', giving: 'Online giving', qr: 'QR codes' },
+    tiles: { church: 'All-in-one hub', finance: 'Finance & reports', messaging: 'WhatsApp & texts', email: 'Email campaigns', events: 'Events & meetings', community: 'Groups & volunteers', design: 'Flyers & posters', giving: 'Online giving', qr: 'QR codes' },
     plus: 'Plus', meetTitle: 'Meetings via Google Meet', cta1: 'See how', cta2: 'ZionDesk works', cta3: 'for you.',
   },
   product: {
@@ -50,7 +51,7 @@ export default {
     views: {
       members: { t: 'Members & follow-up', x: 'Profiles, families, ministry teams and follow-ups in one place.' },
       giving: { t: 'Giving & finance', x: 'Tithes, offerings and expenses with reports your board will love.' },
-      messages: { t: 'Messaging & email', x: 'SMS and email to the whole church or one small group — in each member’s language.' },
+      messages: { t: 'Messaging & email', x: 'WhatsApp, text and email to the whole church or one small group — in each member’s language.' },
       events: { t: 'Events & meetings', x: 'Plan gatherings and invite members to online meetings automatically.' },
       assistant: { t: 'Ellen, your AI assistant', x: 'Drafts announcements, plans events and answers questions about your church.' },
     },
@@ -58,7 +59,7 @@ export default {
     search: 'Search members, events…',
     m: { h: 'Members', sub: '1,248 people · 32 ministry teams', add: 'Add member', newGuest: 'New guest', active: 'Active', followUp: 'Follow-up', worship: 'Worship', ushering: 'Ushering', admin: 'Admin', elders: 'Elders', youth: 'Youth' },
     g: { h: 'Giving', sub: 'October overview', export: 'Export', month: 'This month', givers: 'Givers', recurring: 'Recurring' },
-    msg: { h: 'New message', to: 'To: Youth Ministry · 86 people', send: 'Send SMS', m1: 'Youth service starts 6PM tonight — bring a friend! 🙌', m2: 'Amen, we’ll be there!', m3: 'Can I bring my cousin?', m4: 'Absolutely, everyone is welcome 💜' },
+    msg: { h: 'New message', to: 'To: Youth Ministry · 86 people', send: 'Send WhatsApp', m1: 'Youth service starts 6PM tonight — bring a friend! 🙌', m2: 'Amen, we’ll be there!', m3: 'Can I bring my cousin?', m4: 'Absolutely, everyone is welcome 💜' },
     ev: { h: 'Events', sub: 'This week', new: 'New event', sun: 'SUN', wed: 'WED', fri: 'FRI', e1: 'Sunday Service', e2: 'Midweek Bible Study', e3: 'Worship Night', inPerson: 'In person', going: '342 going', invited: '48 invited', flyer: 'Flyer shared' },
     ai: { h: 'Ellen', sub: 'Knows your church calendar & teams', m1: 'Draft a reminder for Sunday’s baptism service', m2: 'Done — a warm reminder for 124 members, each in their own language, scheduled Saturday 9 AM. Want me to make a flyer too?', m3: 'Yes please!' },
   },
@@ -94,13 +95,13 @@ export default {
   },
   pricing: {
     kicker: 'Pricing', h2: 'Simple pricing for every church', sub: 'Start with a {days}-day free trial. Change plans anytime.', perMonth: '/month', local: '≈ {amount}/month in your currency', cta: 'Start free trial',
-    essentials: { blurb: 'Complete church management', badge: '', f: 'Unlimited members|Sunday QR check-ins & attendance|7 AI flyers per month|Member & ministry team management|Email & SMS in 5 languages|Financial tracking & reporting|Events & online meetings|Ellen, your AI assistant|Priority customer support' },
-    plus: { blurb: 'Everything, plus design & giving', badge: 'Most popular', f: 'Everything in Essentials|12 AI flyers per month|Design Studio — flyers & posters|Online giving & donations|ZionDesk Payments or your own bank|QR codes for sign-up, giving & events|Branded church giving page|Automatic follow-ups after missed Sundays' },
-    max: { blurb: 'All features + our design team', badge: 'All features', f: 'Everything in Ministry Plus|Unlimited AI flyers|8 designer flyer requests a month (extras $10)|Chat directly with your designer|Ellen gathers your event details & inspiration|Finished flyers delivered within 48 hours' },
+    essentials: { blurb: 'Complete church management', badge: '', f: 'Unlimited members|Sunday QR check-ins & attendance|7 AI flyers per month|Member & ministry team management|Unlimited email & 30 WhatsApp messages a month|Financial tracking & reporting|Events & online meetings|Ellen, your AI assistant|Priority customer support' },
+    plus: { blurb: 'Everything, plus design & giving', badge: 'Most popular', f: 'Everything in Essentials|75 WhatsApp messages & 20 texts a month|12 AI flyers per month|Design Studio — flyers & posters|Online giving & donations|ZionDesk Payments or your own bank|QR codes for sign-up, giving & events|Branded church giving page|Automatic follow-ups after missed Sundays' },
+    max: { blurb: 'All features + our design team', badge: 'All features', f: 'Everything in Ministry Plus|Unlimited email, WhatsApp & texts|Unlimited AI flyers|8 designer flyer requests a month (extras $10)|Chat directly with your designer|Ellen gathers your event details & inspiration|Finished flyers delivered within 48 hours' },
   },
   faq: {
     h2: 'Questions? We’ve got answers.', sub: 'Can’t find what you need? Our team is happy to help.',
-    q1: 'What does ZionDesk include?', a1: 'Member and ministry team management, events and online meetings, finance tracking and reports, email & SMS, and Ellen, your AI assistant. Ministry Plus adds the Design Studio, online giving and QR codes. Ministry Max adds flyers made for you by the ZionDesk design team.',
+    q1: 'What does ZionDesk include?', a1: 'Member and ministry team management, events and online meetings, finance tracking and reports, email & WhatsApp messages, and Ellen, your AI assistant. Ministry Plus adds text messages, the Design Studio, online giving and QR codes. Ministry Max adds flyers made for you by the ZionDesk design team.',
     q2: 'How do design-team flyer requests work on Ministry Max?', a2: 'Request a flyer from your dashboard. Ellen collects your event details and any inspiration you upload, you can chat directly with your designer, and the finished flyer is delivered within 48 hours.',
     q3: 'Is ZionDesk easy for beginners?', a3: 'Yes. We’ve designed it with a user-friendly interface and offer templates, guided onboarding and in-app tutorials.',
     q4: 'How do we receive donations?', a4: 'On Ministry Plus you choose: collect gifts through ZionDesk Payments and receive payouts, or add your own church bank account so members give to you directly by transfer.',

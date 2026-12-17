@@ -1,3 +1,4 @@
+import { WhatsAppLogo } from '../components/WhatsApp'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowDownUp,
@@ -15,7 +16,6 @@ import {
   Lock,
   Mail,
   MapPin,
-  MessageCircle,
   MoreHorizontal,
   Pencil,
   Phone,
@@ -549,7 +549,7 @@ function MemberDetail({ member, onClose, onEdit }: { member: Member; onClose: ()
           )}
           {wa && (
             <a className="d-circle" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-              <MessageCircle size={15} />
+              <WhatsAppLogo size={16} />
             </a>
           )}
           {member.email && (
@@ -578,7 +578,7 @@ function MemberDetail({ member, onClose, onEdit }: { member: Member; onClose: ()
       <section className="d-card">
         <h3>{t('members.detailed')}</h3>
         <InfoRow icon={<Phone size={15} />} label={t('members.phone')} value={member.phone} />
-        <InfoRow icon={<MessageCircle size={15} />} label={t('members.whatsappShort')} value={member.whatsapp} />
+        <InfoRow icon={<WhatsAppLogo size={16} />} label={t('members.whatsappShort')} value={member.whatsapp} />
         <InfoRow icon={<Mail size={15} />} label={t('members.email')} value={member.email} />
         <InfoRow icon={<User size={15} />} label={t('members.gender')} value={tEnum('gender', member.gender)} />
         <InfoRow icon={<Cake size={15} />} label={t('members.dob')} value={member.dob ? fmtBirthday(member.dob) : '—'} />

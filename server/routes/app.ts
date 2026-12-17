@@ -14,17 +14,44 @@ import { asEmailLang } from '../../src/emails/strings'
 import { db, HttpError, requireCaller, route } from '../db'
 import { configured, env } from '../env'
 import { churchBrand, compose, sendEmail, sendEmails } from '../mail'
-import { claimDeliveries, personalize, phoneOf, sendCampaign, settleDelivery, smsSenderOf, twilio } from '../messaging'
-import { sendWhatsApp } from '../whatsapp'
+import { claimDeliveries, personalize, phoneOf, sendCampaign, sendChat, settleDelivery } from '../messaging'
 import { logOutbound } from '../inbox'
 import { withChurchName } from '../../src/emails/sender'
 import { ageOn, birthdayPrayers, prayersEnabled } from '../prayers'
-import { smsUsage } from '../smsQuota'
+import { messagingOf, reserveMessages } from '../messageQuota'
+import { MESSAGE_CHANNELS, type MessageChannel } from '../../src/lib/channels'
 import { teamNote, welcomeMember } from '../welcomes'
 import { lastSunday, runBirthdays, runNewcomerFollowups, sundayNewcomers } from '../care'
 
 export const appRoutes = Router()
-appRoutes.get('/sms/usage', requireCaller(), route(async (req, res) => { res.json(await smsUsage(req.caller!.churchId)) }))
+
+/** How this church can message members: what the plan includes, what is switched on and what is left. */
+appRoutes.get('/messaging/channels', requireCaller(), route(async (req, res) => { res.json(await messagingOf(req.caller!.churchId)) }))
+
+/** Switch a channel on or off for every message to members. At least one stays on. */
+appRoutes.post(
+  '/messaging/channels',
+  requireCaller(['admin']),
+  route(async (req, res) => {
+    const id = String(req.body?.channel ?? '') as MessageChannel
+    if (!MESSAGE_CHANNELS.includes(id) || typeof req.body?.on !== 'boolean') throw new HttpError(400, 'Choose WhatsApp, Email or SMS, on or off.')
+    const churchId = req.caller!.churchId
+    const { channels } = await messagingOf(churchId)
+    if (!channels.find((c) => c.id === id)!.included) throw new HttpError(403, 'This channel is not included in your plan.')
+    if (!req.body.on && !channels.some((c) => c.id !== id && c.open)) throw new HttpError(409, 'Keep at least one way to reach members switched on.')
+    const switches = Object.fromEntries(channels.map((c) => [c.id, c.id === id ? req.body.on : c.on]))
+    const { error } = await db().from('churches').update({ message_channels: switches }).eq('id', churchId)
+    if (error) throw new HttpError(503, 'Could not save this. Please try again.')
+    res.json(await messagingOf(churchId))
+  }),
+)
+
+/** For desktop and browser windows still open on the version before /messaging/channels. */
+appRoutes.get('/sms/usage', requireCaller(), route(async (req, res) => {
+  const sms = (await messagingOf(req.caller!.churchId)).channels.find((c) => c.id === 'SMS')!
+  const limit = sms.limit ?? 100_000
+  res.json({ used: sms.used, limit, remaining: Math.max(0, limit - sms.used) })
+}))
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ROLE_NAME: Record<string, Record<string, string>> = {
@@ -237,9 +264,10 @@ appRoutes.post(
     }
     try {
       let providerId: string | undefined
-      if (channel === 'Email') [providerId] = await sendEmails([compose('birthdayPrayer', lang, to, { church: church?.name ?? '', name: first, prayer: text }, undefined, { church: await churchBrand(m.church_id) })])
-      else if (channel === 'WhatsApp' && configured.whatsappCloud) providerId = await sendWhatsApp(to, body, lang)
-      else providerId = await twilio(channel, to, body, { sender: smsSenderOf(church), churchId: m.church_id })
+      if (channel === 'Email') {
+        await reserveMessages(m.church_id, 'Email')
+        ;[providerId] = await sendEmails([compose('birthdayPrayer', lang, to, { church: church?.name ?? '', name: first, prayer: text }, undefined, { church: await churchBrand(m.church_id) })])
+      } else providerId = await sendChat(channel, to, body, { church: { id: m.church_id, name: church?.name, sms_sender: church?.sms_sender }, lang })
       await settleDelivery(claim.id, { status: 'sent', providerId })
       const byName = caller.name || 'ZionDesk'
       await db().from('communications').insert({ church_id: m.church_id, member_id: m.id, date: new Date().toISOString().slice(0, 10), channel, summary: text.slice(0, 90), by_name: byName })
@@ -248,7 +276,7 @@ appRoutes.post(
     } catch (e) {
       const reason = e instanceof Error ? e.message : 'Sending failed'
       await settleDelivery(claim.id, { status: 'failed', error: reason })
-      throw new HttpError(502, reason)
+      throw e instanceof HttpError ? e : new HttpError(502, reason)
     }
   }),
 )

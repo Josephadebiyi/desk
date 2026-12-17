@@ -131,9 +131,9 @@ const settings: Dict['settings'] = {
     switch: 'Mudar para {plan}',
     note: 'A faturação liga-se ao sistema de pagamentos. Mudar aqui altera as funções disponíveis neste espaço.',
     points: {
-      essentials: { 0: 'Membros ilimitados', 1: 'Mensagens e e-mail', 2: 'Finanças e relatórios', 3: 'Eventos e reuniões', 4: 'Ellen, a sua assistente de IA', 5: '7 folhetos com IA por mês' },
-      plus: { 0: 'Tudo do Essentials', 1: 'Folhetos no Estúdio de design', 2: 'Ofertas online e códigos QR', 3: 'Página de ofertas com a sua marca', 4: '12 folhetos com IA por mês' },
-      max: { 0: 'Tudo do Plus', 1: 'Folhetos feitos pela nossa equipa', 2: 'Chat com designer e briefing com IA', 3: 'Entrega em 48 horas', 4: 'Folhetos com IA ilimitados' },
+      essentials: { 0: 'Membros ilimitados', 1: 'E-mail ilimitado e 30 mensagens de WhatsApp por mês', 2: 'Finanças e relatórios', 3: 'Eventos e reuniões', 4: 'Ellen, a sua assistente de IA', 5: '7 folhetos com IA por mês' },
+      plus: { 0: 'Tudo do Essentials', 1: 'Folhetos no Estúdio de design', 2: 'Ofertas online e códigos QR', 3: 'Página de ofertas com a sua marca', 4: '12 folhetos com IA por mês', 5: '75 mensagens de WhatsApp e 20 SMS por mês' },
+      max: { 0: 'Tudo do Plus', 1: 'Folhetos feitos pela nossa equipa', 2: 'Chat com designer e briefing com IA', 3: 'Entrega em 48 horas', 4: 'Folhetos com IA ilimitados', 5: 'E-mail, WhatsApp e SMS ilimitados' },
     },
   },
   ai: {
@@ -153,7 +153,7 @@ const settings: Dict['settings'] = {
     suggestions: 'Mostrar sugestões proativas',
     welcomeEmails: "A Ellen envia um e-mail de boas-vindas a cada novo membro (adicionado aqui ou pelo link / QR de cadastro)",
     prayerInMessages: "Adicionar uma breve oração no fim de cada mensagem aos membros (escrita pela Ellen de acordo com a mensagem)",
-    newcomerFollowup: "Toda segunda-feira, a Ellen agradece aos visitantes e novos convertidos de domingo com uma oração pessoal — por WhatsApp, SMS e e-mail",
+    newcomerFollowup: "Toda segunda-feira, a Ellen agradece aos visitantes e novos convertidos de domingo com uma oração pessoal",
     birthdayReminders: "A Ellen envia todas as manhãs aos administradores e líderes os aniversários do dia e da semana (as felicitações saem sozinhas por todos os canais)",
     costs: 'Custo estimado das mensagens',
     costsNote: 'Mostrado antes de qualquer envio em massa para ver o custo primeiro.',

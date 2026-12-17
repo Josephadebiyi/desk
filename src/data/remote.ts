@@ -130,6 +130,8 @@ type ChurchRow = {
   email: string
   denomination: string
   sms_sender?: string | null
+  message_channels?: Settings['messageChannels'] | null
+  setup?: { done?: boolean } | null
   currency: string
   plan: Settings['plan']
   branches: string[]
@@ -153,6 +155,9 @@ export const settingsFromRow = (c: ChurchRow): Settings => ({
   email: c.email,
   denomination: c.denomination,
   smsSender: c.sms_sender ?? null,
+  messageChannels: c.message_channels ?? {},
+  // null = a new church that hasn't been through the guided setup (undefined: database not updated yet).
+  setupDone: c.setup !== null,
   currency: c.currency,
   branches: c.branches,
   departments: c.departments,
@@ -176,6 +181,7 @@ const settingsToRow = (p: Partial<Settings>) => {
   if (p.givingSlug !== undefined) r.slug = p.givingSlug
   if (p.logoUrl !== undefined) r.logo_url = p.logoUrl
   if (p.smsSender !== undefined) r.sms_sender = p.smsSender || null
+  if (p.setupDone) r.setup = { done: true, at: new Date().toISOString() }
   return r
 }
 
@@ -314,6 +320,7 @@ const eventToRow = (churchId: string, e: ChurchEvent) => ({
   invited: e.invited,
   attendance: e.attendance,
   notes: e.notes,
+  ...(e.remind !== undefined ? { remind: e.remind } : {}),
 })
 
 export const ws = {

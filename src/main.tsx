@@ -8,6 +8,7 @@ import { SessionProvider } from './lib/session.tsx'
 import { isAdminHost } from './lib/site'
 import { captureSignupCode } from './lib/signupCode'
 import { CrashGuard } from './components/CrashGuard'
+import PageMeta from './components/PageMeta'
 
 captureSignupCode()
 
@@ -64,6 +65,7 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
     <BrowserRouter>
       <CrashGuard>
+      {!ADMIN_HOST && <PageMeta />}
       <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
       {ADMIN_HOST ? (
         <Routes>

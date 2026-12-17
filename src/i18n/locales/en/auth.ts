@@ -94,9 +94,12 @@ export default {
     max: 'Everything + flyers by our design team in 48h',
   },
   login: {
-    badge: 'Good to see you 👋',
-    title: 'Welcome back to',
     sub: 'Pick up right where your ministry left off.',
+    stageA: 'Your Sunday,',
+    stageB: 'looked after.',
+    doors: 'Doors open',
+    checkedIn: 'people checked in',
+    newcomer: 'First-time guest',
   },
   reg: {
     step1: 'Create your account',

@@ -65,8 +65,10 @@ export async function welcomeMember(memberId: string): Promise<boolean> {
   if (!m?.email) return false
   // Only people added in the last day — the welcome is for new members, not old records.
   if (Date.now() - new Date(m.created_at).getTime() > 864e5) return false
-  const { data: church } = await db().from('churches').select('name, email, logo_url, ai_settings').eq('id', m.church_id).single()
+  const { data: church } = await db().from('churches').select('*').eq('id', m.church_id).single()
   if ((church?.ai_settings as { welcomeEmails?: boolean } | null)?.welcomeEmails === false) return false
+  // Email switched off for members (Messaging → channels).
+  if ((church?.message_channels as { Email?: boolean } | null)?.Email === false) return false
 
   const lang = asEmailLang(m.language)
   const [claim] = await claimDeliveries([{ church_id: m.church_id, member_id: m.id, channel: 'Email', language: lang, to_address: m.email, dedupe_key: `welcome:member:${m.id}`, body: null }])

@@ -24,7 +24,8 @@ const site: Dict['site'] = {
     chat1: '12 Erstbesucher am Sonntag. Ich habe die Nachbetreuung dem Willkommensteam zugewiesen.',
     chat2: 'Sonntagskollekte: <b>{amount}</b> eingegangen. Quittungen an 96 Spender gesendet ✓',
   },
-  metaTitle: 'ZionDesk — Gemeindeverwaltung leicht gemacht',
+  metaTitle: 'Gemeindesoftware: alles in einem | ZionDesk',
+  metaDesc: 'Mitglieder, Spenden, Termine und Nachrichten per WhatsApp, E-Mail und SMS an einem Ort. Weniger Verwaltung, mehr Gemeinde. Ab {price} im Monat.',
   trust: "Gemacht für Gemeinden jeder Größe und Tradition",
   trustTypes: "Pfingstgemeinden|Baptisten|Anglikaner|Katholische Pfarreien|Methodisten|Freie Gemeinden|Hauskreise",
   timeline: {
@@ -42,7 +43,7 @@ const site: Dict['site'] = {
   bento: {
     h2a: 'Alles, was deine Gemeinde braucht,', pill: 'an einem Ort',
     sub: 'Ersetze Tabellen, Gruppenchats und fünf verschiedene Apps. Ein Login für dein ganzes Team.',
-    tiles: { church: 'Alles in einem', finance: 'Finanzen & Berichte', messaging: 'SMS & Nachrichten', email: 'E-Mail-Kampagnen', events: 'Veranstaltungen & Meetings', community: 'Gruppen & Ehrenamt', design: 'Flyer & Plakate', giving: 'Online-Spenden', qr: 'QR-Codes' },
+    tiles: { church: 'Alles in einem', finance: 'Finanzen & Berichte', messaging: 'WhatsApp & SMS', email: 'E-Mail-Kampagnen', events: 'Veranstaltungen & Meetings', community: 'Gruppen & Ehrenamt', design: 'Flyer & Plakate', giving: 'Online-Spenden', qr: 'QR-Codes' },
     plus: 'Plus', meetTitle: 'Meetings über Google Meet', cta1: 'So arbeitet', cta2: 'ZionDesk', cta3: 'für dich.',
   },
   product: {
@@ -51,7 +52,7 @@ const site: Dict['site'] = {
     views: {
       members: { t: 'Mitglieder & Nachbetreuung', x: 'Profile, Familien, Teams und Nachbetreuung an einem Ort.' },
       giving: { t: 'Spenden & Finanzen', x: 'Zehnten, Kollekten und Ausgaben mit Berichten, die deinem Vorstand gefallen.' },
-      messages: { t: 'Nachrichten & E-Mail', x: 'SMS und E-Mail an die ganze Gemeinde oder eine Kleingruppe – in der Sprache jedes Mitglieds.' },
+      messages: { t: 'Nachrichten & E-Mail', x: 'WhatsApp, SMS und E-Mail an die ganze Gemeinde oder eine Kleingruppe – in der Sprache jedes Mitglieds.' },
       events: { t: 'Veranstaltungen & Meetings', x: 'Treffen planen und Mitglieder automatisch zu Online-Meetings einladen.' },
       assistant: { t: 'Ellen, deine KI-Assistentin', x: 'Schreibt Ankündigungen, plant Veranstaltungen und beantwortet Fragen zu deiner Gemeinde.' },
     },
@@ -59,7 +60,7 @@ const site: Dict['site'] = {
     search: 'Mitglieder, Veranstaltungen suchen…',
     m: { h: 'Mitglieder', sub: '1.248 Personen · 32 Teams', add: 'Mitglied hinzufügen', newGuest: 'Neuer Gast', active: 'Aktiv', followUp: 'Nachbetreuung', worship: 'Lobpreis', ushering: 'Begrüßung', admin: 'Verwaltung', elders: 'Älteste', youth: 'Jugend' },
     g: { h: 'Spenden', sub: 'Überblick Oktober', export: 'Exportieren', month: 'Diesen Monat', givers: 'Spender', recurring: 'Wiederkehrend' },
-    msg: { h: 'Neue Nachricht', to: 'An: Jugendarbeit · 86 Personen', send: 'SMS senden', m1: 'Jugendgottesdienst heute um 18 Uhr – bring einen Freund mit! 🙌', m2: 'Amen, wir sind dabei!', m3: 'Darf ich meinen Cousin mitbringen?', m4: 'Klar, alle sind willkommen 💜' },
+    msg: { h: 'Neue Nachricht', to: 'An: Jugendarbeit · 86 Personen', send: 'Per WhatsApp senden', m1: 'Jugendgottesdienst heute um 18 Uhr – bring einen Freund mit! 🙌', m2: 'Amen, wir sind dabei!', m3: 'Darf ich meinen Cousin mitbringen?', m4: 'Klar, alle sind willkommen 💜' },
     ev: { h: 'Veranstaltungen', sub: 'Diese Woche', new: 'Neue Veranstaltung', sun: 'SO', wed: 'MI', fri: 'FR', e1: 'Sonntagsgottesdienst', e2: 'Bibelstunde', e3: 'Lobpreisabend', inPerson: 'Vor Ort', going: '342 Zusagen', invited: '48 eingeladen', flyer: 'Flyer geteilt' },
     ai: { h: 'Ellen', sub: 'Kennt Kalender und Teams deiner Gemeinde', m1: 'Schreib eine Erinnerung für den Taufgottesdienst am Sonntag', m2: 'Erledigt – eine herzliche Erinnerung für 124 Mitglieder, jeweils in ihrer Sprache, geplant für Samstag 9 Uhr. Soll ich auch einen Flyer machen?', m3: 'Ja, gern!' },
   },
@@ -95,13 +96,13 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Preise', h2: 'Einfache Preise für jede Gemeinde', sub: 'Starte mit {days} Tagen kostenlos. Tarif jederzeit wechseln.', perMonth: '/Monat', local: '≈ {amount}/Monat in deiner Währung', cta: 'Kostenlos testen',
-    essentials: { blurb: 'Komplette Gemeindeverwaltung', badge: '', f: 'Unbegrenzt Mitglieder|Sonntags-Check-in per QR-Code|7 KI-Flyer pro Monat|Mitglieder- & Teamverwaltung|E-Mail & SMS in 5 Sprachen|Finanzen & Berichte|Veranstaltungen & Online-Meetings|Ellen, deine KI-Assistentin|Priorisierter Support' },
-    plus: { blurb: 'Alles, plus Design & Spenden', badge: 'Am beliebtesten', f: 'Alles aus Essentials|12 KI-Flyer pro Monat|Design-Studio – Flyer & Plakate|Online-Spenden|ZionDesk Payments oder eigene Bank|QR-Codes für Anmeldung, Spenden & Veranstaltungen|Spendenseite im eigenen Design|Automatische Nachfragen nach verpassten Sonntagen' },
-    max: { blurb: 'Alle Funktionen + unser Designteam', badge: 'Alles inklusive', f: 'Alles aus Ministry Plus|Unbegrenzt KI-Flyer|8 Designer-Flyer-Anfragen pro Monat (weitere 10 $)|Direkter Chat mit deinem Designer|Ellen sammelt Details & Inspiration|Fertige Flyer in 48 Stunden' },
+    essentials: { blurb: 'Komplette Gemeindeverwaltung', badge: '', f: 'Unbegrenzt Mitglieder|Sonntags-Check-in per QR-Code|7 KI-Flyer pro Monat|Mitglieder- & Teamverwaltung|Unbegrenzt E-Mails & 30 WhatsApp-Nachrichten pro Monat|Finanzen & Berichte|Veranstaltungen & Online-Meetings|Ellen, deine KI-Assistentin|Priorisierter Support' },
+    plus: { blurb: 'Alles, plus Design & Spenden', badge: 'Am beliebtesten', f: 'Alles aus Essentials|75 WhatsApp-Nachrichten & 20 SMS pro Monat|12 KI-Flyer pro Monat|Design-Studio – Flyer & Plakate|Online-Spenden|ZionDesk Payments oder eigene Bank|QR-Codes für Anmeldung, Spenden & Veranstaltungen|Spendenseite im eigenen Design|Automatische Nachfragen nach verpassten Sonntagen' },
+    max: { blurb: 'Alle Funktionen + unser Designteam', badge: 'Alles inklusive', f: 'Alles aus Ministry Plus|Unbegrenzt E-Mail, WhatsApp & SMS|Unbegrenzt KI-Flyer|8 Designer-Flyer-Anfragen pro Monat (weitere 10 $)|Direkter Chat mit deinem Designer|Ellen sammelt Details & Inspiration|Fertige Flyer in 48 Stunden' },
   },
   faq: {
     h2: 'Fragen? Wir haben Antworten.', sub: 'Nichts gefunden? Unser Team hilft gern.',
-    q1: 'Was umfasst ZionDesk?', a1: 'Mitglieder- und Teamverwaltung, Veranstaltungen und Online-Meetings, Finanzen und Berichte, E-Mail & SMS sowie Ellen, deine KI-Assistentin. Ministry Plus ergänzt Design-Studio, Online-Spenden und QR-Codes. Ministry Max ergänzt Flyer vom ZionDesk-Designteam.',
+    q1: 'Was umfasst ZionDesk?', a1: 'Mitglieder- und Teamverwaltung, Veranstaltungen und Online-Meetings, Finanzen und Berichte, E-Mail & WhatsApp sowie Ellen, deine KI-Assistentin. Ministry Plus ergänzt SMS, Design-Studio, Online-Spenden und QR-Codes. Ministry Max ergänzt Flyer vom ZionDesk-Designteam.',
     q2: 'Wie funktionieren Flyer-Anfragen bei Ministry Max?', a2: 'Fordere einen Flyer im Dashboard an. Ellen sammelt die Details und deine Inspiration, du chattest direkt mit deinem Designer, und der fertige Flyer kommt innerhalb von 48 Stunden.',
     q3: 'Ist ZionDesk einsteigerfreundlich?', a3: 'Ja. Die Oberfläche ist einfach, mit Vorlagen, geführtem Einstieg und Tutorials in der App.',
     q4: 'Wie erhalten wir Spenden?', a4: 'Mit Ministry Plus wählst du: Spenden über ZionDesk Payments empfangen oder das Bankkonto deiner Gemeinde hinterlegen, damit Mitglieder direkt überweisen.',

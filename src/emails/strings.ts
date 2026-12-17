@@ -37,7 +37,7 @@ export const EMAIL: Record<EmailLang, { common: Common; welcome: Welcome }> = {
       open: 'Open my trial dashboard →',
       finish: 'Finish creating my account',
       activated: 'Activated in your trial',
-      features: ['Member database with search, import & export', 'Email & SMS in 5 languages', 'Finance tracking & reports', 'Events with Google Meet invites', 'Ellen, your AI assistant'],
+      features: ['Member database with search, import & export', 'Email & WhatsApp in 5 languages', 'Finance tracking & reports', 'Events with Google Meet invites', 'Ellen, your AI assistant'],
     },
   },
   es: {
@@ -51,7 +51,7 @@ export const EMAIL: Record<EmailLang, { common: Common; welcome: Welcome }> = {
       open: 'Abrir mi panel de prueba →',
       finish: 'Completar mi cuenta',
       activated: 'Activado en tu prueba',
-      features: ['Base de miembros con búsqueda, importación y exportación', 'Correo y SMS en 5 idiomas', 'Control financiero e informes', 'Eventos con invitaciones de Google Meet', 'Ellen, tu asistente de IA'],
+      features: ['Base de miembros con búsqueda, importación y exportación', 'Correo y WhatsApp en 5 idiomas', 'Control financiero e informes', 'Eventos con invitaciones de Google Meet', 'Ellen, tu asistente de IA'],
     },
   },
   fr: {
@@ -65,7 +65,7 @@ export const EMAIL: Record<EmailLang, { common: Common; welcome: Welcome }> = {
       open: 'Ouvrir mon tableau de bord d’essai →',
       finish: 'Finaliser mon compte',
       activated: 'Activé pendant votre essai',
-      features: ['Base de membres avec recherche, import et export', 'E-mails et SMS en 5 langues', 'Suivi financier et rapports', 'Événements avec invitations Google Meet', 'Ellen, votre assistante IA'],
+      features: ['Base de membres avec recherche, import et export', 'E-mails et WhatsApp en 5 langues', 'Suivi financier et rapports', 'Événements avec invitations Google Meet', 'Ellen, votre assistante IA'],
     },
   },
   de: {
@@ -79,7 +79,7 @@ export const EMAIL: Record<EmailLang, { common: Common; welcome: Welcome }> = {
       open: 'Mein Test-Dashboard öffnen →',
       finish: 'Mein Konto abschließen',
       activated: 'In deiner Testphase aktiv',
-      features: ['Mitgliederdatenbank mit Suche, Import & Export', 'E-Mail & SMS in 5 Sprachen', 'Finanzen & Berichte', 'Veranstaltungen mit Google-Meet-Einladungen', 'Ellen, deine KI-Assistentin'],
+      features: ['Mitgliederdatenbank mit Suche, Import & Export', 'E-Mail & WhatsApp in 5 Sprachen', 'Finanzen & Berichte', 'Veranstaltungen mit Google-Meet-Einladungen', 'Ellen, deine KI-Assistentin'],
     },
   },
   pt: {
@@ -93,7 +93,7 @@ export const EMAIL: Record<EmailLang, { common: Common; welcome: Welcome }> = {
       open: 'Abrir o meu painel de avaliação →',
       finish: 'Concluir a minha conta',
       activated: 'Ativo na sua avaliação',
-      features: ['Base de membros com pesquisa, importação e exportação', 'E-mail e SMS em 5 idiomas', 'Controlo financeiro e relatórios', 'Eventos com convites do Google Meet', 'Ellen, a sua assistente de IA'],
+      features: ['Base de membros com pesquisa, importação e exportação', 'E-mail e WhatsApp em 5 idiomas', 'Controlo financeiro e relatórios', 'Eventos com convites do Google Meet', 'Ellen, a sua assistente de IA'],
     },
   },
 }

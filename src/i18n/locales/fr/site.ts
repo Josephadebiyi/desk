@@ -24,7 +24,8 @@ const site: Dict['site'] = {
     chat1: '12 nouveaux visiteurs dimanche. J’ai confié les suivis à l’équipe d’accueil.',
     chat2: 'Offrande du dimanche : <b>{amount}</b> reçus. Reçus envoyés à 96 donateurs ✓',
   },
-  metaTitle: 'ZionDesk — La gestion d’église, simplement',
+  metaTitle: 'Logiciel de gestion d’église tout-en-un | ZionDesk',
+  metaDesc: 'Membres, dons, événements et messages WhatsApp, e-mail et SMS au même endroit. Moins d’administration, plus de ministère. Dès {price} par mois.',
   trust: "Conçu pour les églises de toutes tailles et de toutes traditions",
   trustTypes: "Pentecôtistes|Baptistes|Anglicanes|Paroisses catholiques|Méthodistes|Non confessionnelles|Églises de maison",
   timeline: {
@@ -42,7 +43,7 @@ const site: Dict['site'] = {
   bento: {
     h2a: 'Tout ce dont votre église a besoin,', pill: 'au même endroit',
     sub: 'Remplacez tableurs, groupes de discussion et cinq applications séparées. Un seul accès pour toute votre équipe.',
-    tiles: { church: 'Tout-en-un', finance: 'Finances et rapports', messaging: 'SMS et messages', email: 'Campagnes e-mail', events: 'Événements et réunions', community: 'Groupes et bénévoles', design: 'Flyers et affiches', giving: 'Dons en ligne', qr: 'QR codes' },
+    tiles: { church: 'Tout-en-un', finance: 'Finances et rapports', messaging: 'WhatsApp et SMS', email: 'Campagnes e-mail', events: 'Événements et réunions', community: 'Groupes et bénévoles', design: 'Flyers et affiches', giving: 'Dons en ligne', qr: 'QR codes' },
     plus: 'Plus', meetTitle: 'Réunions via Google Meet', cta1: 'Découvrez comment', cta2: 'ZionDesk travaille', cta3: 'pour vous.',
   },
   product: {
@@ -51,7 +52,7 @@ const site: Dict['site'] = {
     views: {
       members: { t: 'Membres et suivi', x: 'Profils, familles, équipes de ministère et suivis au même endroit.' },
       giving: { t: 'Dons et finances', x: 'Dîmes, offrandes et dépenses avec des rapports que votre conseil appréciera.' },
-      messages: { t: 'Messages et e-mails', x: 'SMS et e-mails à toute l’église ou à un petit groupe — dans la langue de chaque membre.' },
+      messages: { t: 'Messages et e-mails', x: 'WhatsApp, SMS et e-mails à toute l’église ou à un petit groupe — dans la langue de chaque membre.' },
       events: { t: 'Événements et réunions', x: 'Planifiez vos rassemblements et invitez automatiquement aux réunions en ligne.' },
       assistant: { t: 'Ellen, votre assistante IA', x: 'Rédige des annonces, planifie des événements et répond à vos questions sur l’église.' },
     },
@@ -59,7 +60,7 @@ const site: Dict['site'] = {
     search: 'Rechercher membres, événements…',
     m: { h: 'Membres', sub: '1 248 personnes · 32 équipes de ministère', add: 'Ajouter un membre', newGuest: 'Nouveau venu', active: 'Actif', followUp: 'Suivi', worship: 'Louange', ushering: 'Accueil', admin: 'Administration', elders: 'Anciens', youth: 'Jeunesse' },
     g: { h: 'Dons', sub: 'Aperçu d’octobre', export: 'Exporter', month: 'Ce mois-ci', givers: 'Donateurs', recurring: 'Réguliers' },
-    msg: { h: 'Nouveau message', to: 'À : Ministère jeunesse · 86 personnes', send: 'Envoyer le SMS', m1: 'Le culte jeunesse commence ce soir à 18 h — venez avec un ami ! 🙌', m2: 'Amen, nous y serons !', m3: 'Je peux venir avec mon cousin ?', m4: 'Bien sûr, tout le monde est bienvenu 💜' },
+    msg: { h: 'Nouveau message', to: 'À : Ministère jeunesse · 86 personnes', send: 'Envoyer sur WhatsApp', m1: 'Le culte jeunesse commence ce soir à 18 h — venez avec un ami ! 🙌', m2: 'Amen, nous y serons !', m3: 'Je peux venir avec mon cousin ?', m4: 'Bien sûr, tout le monde est bienvenu 💜' },
     ev: { h: 'Événements', sub: 'Cette semaine', new: 'Nouvel événement', sun: 'DIM', wed: 'MER', fri: 'VEN', e1: 'Culte du dimanche', e2: 'Étude biblique', e3: 'Soirée de louange', inPerson: 'Sur place', going: '342 participants', invited: '48 invités', flyer: 'Flyer partagé' },
     ai: { h: 'Ellen', sub: 'Connaît le calendrier et les équipes de votre église', m1: 'Rédige un rappel pour le culte de baptême de dimanche', m2: 'C’est fait — un rappel chaleureux pour 124 membres, chacun dans sa langue, programmé samedi à 9 h. Je fais aussi un flyer ?', m3: 'Oui, s’il te plaît !' },
   },
@@ -95,13 +96,13 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Tarifs', h2: 'Des tarifs simples pour chaque église', sub: 'Commencez par un essai gratuit de {days} jours. Changez de forfait à tout moment.', perMonth: '/mois', local: '≈ {amount}/mois dans votre devise', cta: 'Commencer l’essai gratuit',
-    essentials: { blurb: 'Gestion complète de l’église', badge: '', f: 'Membres illimités|Pointage du dimanche par QR code|7 flyers IA par mois|Gestion des membres et des équipes|E-mails et SMS en 5 langues|Suivi financier et rapports|Événements et réunions en ligne|Ellen, votre assistante IA|Support prioritaire' },
-    plus: { blurb: 'Tout, plus design et dons', badge: 'Le plus populaire', f: 'Tout Essentials|12 flyers IA par mois|Studio de design — flyers et affiches|Dons en ligne|ZionDesk Payments ou votre propre banque|QR codes pour inscriptions, dons et événements|Page de dons à vos couleurs|Suivi automatique après des dimanches manqués' },
-    max: { blurb: 'Toutes les fonctions + notre équipe design', badge: 'Tout inclus', f: 'Tout Ministry Plus|Flyers IA illimités|8 demandes de flyer au graphiste par mois (10 $ la suivante)|Chat direct avec votre designer|Ellen recueille vos détails et votre inspiration|Flyers livrés sous 48 heures' },
+    essentials: { blurb: 'Gestion complète de l’église', badge: '', f: 'Membres illimités|Pointage du dimanche par QR code|7 flyers IA par mois|Gestion des membres et des équipes|E-mails illimités et 30 messages WhatsApp par mois|Suivi financier et rapports|Événements et réunions en ligne|Ellen, votre assistante IA|Support prioritaire' },
+    plus: { blurb: 'Tout, plus design et dons', badge: 'Le plus populaire', f: 'Tout Essentials|75 messages WhatsApp et 20 SMS par mois|12 flyers IA par mois|Studio de design — flyers et affiches|Dons en ligne|ZionDesk Payments ou votre propre banque|QR codes pour inscriptions, dons et événements|Page de dons à vos couleurs|Suivi automatique après des dimanches manqués' },
+    max: { blurb: 'Toutes les fonctions + notre équipe design', badge: 'Tout inclus', f: 'Tout Ministry Plus|E-mails, WhatsApp et SMS illimités|Flyers IA illimités|8 demandes de flyer au graphiste par mois (10 $ la suivante)|Chat direct avec votre designer|Ellen recueille vos détails et votre inspiration|Flyers livrés sous 48 heures' },
   },
   faq: {
     h2: 'Des questions ? Nous avons les réponses.', sub: 'Vous ne trouvez pas ? Notre équipe est là pour vous aider.',
-    q1: 'Que comprend ZionDesk ?', a1: 'La gestion des membres et des équipes, les événements et réunions en ligne, le suivi financier et les rapports, les e-mails et SMS, et Ellen, votre assistante IA. Ministry Plus ajoute le Studio de design, les dons en ligne et les QR codes. Ministry Max ajoute des flyers créés par l’équipe design de ZionDesk.',
+    q1: 'Que comprend ZionDesk ?', a1: 'La gestion des membres et des équipes, les événements et réunions en ligne, le suivi financier et les rapports, les e-mails et WhatsApp, et Ellen, votre assistante IA. Ministry Plus ajoute les SMS, le Studio de design, les dons en ligne et les QR codes. Ministry Max ajoute des flyers créés par l’équipe design de ZionDesk.',
     q2: 'Comment fonctionnent les demandes de flyers avec Ministry Max ?', a2: 'Demandez un flyer depuis votre tableau de bord. Ellen recueille les détails de l’événement et l’inspiration que vous envoyez, vous échangez directement avec votre designer et le flyer est livré sous 48 heures.',
     q3: 'ZionDesk est-il facile pour les débutants ?', a3: 'Oui. L’interface est simple, avec des modèles, un accompagnement au démarrage et des tutoriels intégrés.',
     q4: 'Comment recevons-nous les dons ?', a4: 'Avec Ministry Plus, vous choisissez : recevoir les dons via ZionDesk Payments, ou ajouter le compte bancaire de votre église pour que les membres donnent directement par virement.',

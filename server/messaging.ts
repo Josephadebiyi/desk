@@ -11,11 +11,12 @@ import { asEmailLang, type EmailLang } from '../src/emails/strings'
 import { db, HttpError } from './db'
 import { configured, env } from './env'
 import { compose, sendEmails } from './mail'
-import { sendWhatsApp } from './whatsapp'
+import { sendWhatsApp, WhatsAppError } from './whatsapp'
 import { withChurchName } from '../src/emails/sender'
 import { logOutbound } from './inbox'
 import { defaultSmsSender, validSmsSender } from '../src/lib/smsSender'
-import { releaseSms, reserveSms } from './smsQuota'
+import { assertCanSend, QuotaError, releaseMessages, reserveMessages } from './messageQuota'
+import { smsSegments } from '../src/lib/smsUsage'
 import { closingPrayers, withPrayer } from './prayers'
 
 /** The church's SMS sender name: its saved choice, else one made from its name. */
@@ -106,27 +107,37 @@ export class TwilioError extends Error {
 }
 
 /**
- * `freeform`: a reply inside WhatsApp's 24-hour window (no template needed).
+ * Sends one WhatsApp or SMS for a church. Every chat message goes through here: the church's plan, its on/off
+ * switches and its allowance are checked and counted first (messageQuota.ts), then the provider is called.
+ * `freeform`: a reply inside WhatsApp's 24-hour window — it needs no template and doesn't use the allowance.
+ */
+export async function sendChat(
+  channel: 'SMS' | 'WhatsApp',
+  to: string,
+  body: string,
+  opts: { church: { id: string; name?: string | null; sms_sender?: string | null }; lang?: string; freeform?: boolean },
+): Promise<string | undefined> {
+  if (!/^\+\d{8,15}$/.test(to)) throw new Error(TWILIO_ERRORS['21211'])
+  const units = channel === 'SMS' ? smsSegments(body) : opts.freeform ? 0 : 1
+  await reserveMessages(opts.church.id, channel, units)
+  try {
+    return channel === 'WhatsApp' && configured.whatsappCloud
+      ? await sendWhatsApp(to, body, opts.lang, { freeform: opts.freeform })
+      : await twilio(channel, to, body, { freeform: opts.freeform, sender: channel === 'SMS' ? smsSenderOf(opts.church) : null })
+  } catch (e) {
+    // The provider answered "no": nothing was sent, so the church gets the message back.
+    if (units && (e instanceof TwilioError || e instanceof WhatsAppError)) await releaseMessages(opts.church.id, channel, units)
+    throw e
+  }
+}
+
+/**
+ * The bare Twilio call, without the plan and allowance checks: use sendChat for messages to members.
  * `sender`: SMS only — the church's own sender name (e.g. "GraceChapel"); falls back to ZionDesk's shared sender
  * where names aren't accepted.
  */
-export async function twilio(channel: 'SMS' | 'WhatsApp', to: string, body: string, opts: { freeform?: boolean; sender?: string | null; churchId?: string } = {}): Promise<string | undefined> {
+export async function twilio(channel: 'SMS' | 'WhatsApp', to: string, body: string, opts: { freeform?: boolean; sender?: string | null } = {}): Promise<string | undefined> {
   if (!/^\+\d{8,15}$/.test(to)) throw new Error(TWILIO_ERRORS['21211'])
-  if (channel === 'SMS') {
-    if (!opts.churchId) throw new Error('A church is required to send SMS.')
-    await reserveSms(opts.churchId, body)
-    try {
-      return await twilioSend(channel, to, body, opts)
-    } catch (e) {
-      // Twilio answered "no": nothing was sent, so the church's allowance gets the message back.
-      if (e instanceof TwilioError) await releaseSms(opts.churchId, body).catch(() => undefined)
-      throw e
-    }
-  }
-  return twilioSend(channel, to, body, opts)
-}
-
-async function twilioSend(channel: 'SMS' | 'WhatsApp', to: string, body: string, opts: { freeform?: boolean; sender?: string | null; churchId?: string }): Promise<string | undefined> {
   if (channel === 'SMS' && opts.sender && !NO_SENDER_NAME.some((p) => to.startsWith(p))) {
     try {
       return await twilioPost({ From: opts.sender, To: to, Body: body })
@@ -228,6 +239,17 @@ export async function sendCampaign(campaignId: string, byName: string) {
     return { lang, text: withPrayer(personalize(rawFor(lang), lang, (c.vars ?? {}) as Record<string, string>, m.full_name.split(' ')[0], churchName), prayers[lang]) }
   }
 
+  // Plan, on/off switches and allowance for the whole send, before anything goes out.
+  try {
+    const units = channel === 'SMS' ? recipients.reduce((n, m) => n + smsSegments(withChurchName(textFor(m).text, churchName)), 0) : recipients.length
+    await assertCanSend(c.church_id, channel, units)
+    if (channel === 'Email' && configured.email && recipients.length) await reserveMessages(c.church_id, 'Email', recipients.length)
+  } catch (e) {
+    // Failed, not Scheduled: the hourly job must not try it again and again. It can be sent once there is room.
+    await db().from('campaigns').update({ status: 'Failed' }).eq('id', campaignId)
+    throw e
+  }
+
   const rows: Record<string, unknown>[] = []
   const comms: Record<string, unknown>[] = []
   const today = new Date().toISOString().slice(0, 10)
@@ -244,6 +266,7 @@ export async function sendCampaign(campaignId: string, byName: string) {
       ids = configured.email ? await sendEmails(out.map((o) => o.mail)) : []
     } catch (e) {
       failure = e instanceof Error ? e.message : 'send failed'
+      if (recipients.length) await releaseMessages(c.church_id, 'Email', recipients.length)
     }
     out.forEach((o, i) => {
       rows.push({ church_id: c.church_id, campaign_id: c.id, member_id: o.m.id, channel, language: o.lang, to_address: o.m.email, status: failure ? 'failed' : configured.email ? 'sent' : 'queued', provider_id: ids[i] ?? null, error: failure || null })
@@ -265,12 +288,12 @@ export async function sendCampaign(campaignId: string, byName: string) {
         err = accountError
       } else if (ready) {
         try {
-          providerId = channel === 'WhatsApp' && configured.whatsappCloud ? await sendWhatsApp(to, text, lang) : await twilio(channel, to, text, { sender: smsSenderOf(church), churchId: c.church_id })
+          providerId = await sendChat(channel, to, text, { church: { id: c.church_id, name: church?.name, sms_sender: church?.sms_sender }, lang })
           status = 'sent'
         } catch (e) {
           status = 'failed'
           err = e instanceof Error ? e.message : 'send failed'
-          if (e instanceof TwilioError && e.code && TWILIO_ACCOUNT_ERRORS.has(e.code)) accountError = err
+          if (e instanceof QuotaError || (e instanceof TwilioError && e.code && TWILIO_ACCOUNT_ERRORS.has(e.code))) accountError = err
         }
       }
       rows.push({ church_id: c.church_id, campaign_id: c.id, member_id: m.id, channel, language: lang, to_address: to, status, provider_id: providerId ?? null, error: err })

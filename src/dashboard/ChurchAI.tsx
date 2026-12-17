@@ -211,6 +211,7 @@ export default function ChurchAI() {
       designRequests: ws.requests,
       claims: ws.claims,
       messageCost: ai.settings.messageCost,
+      openChannels: ws.channels.filter((c) => c.open).map((c) => c.id),
       prayerInMessages: ai.settings.prayerInMessages !== false,
       actions: { addCampaign: ws.addCampaign, logCommunicationMany: m.logCommunicationMany, saveEvent: ws.saveEvent },
     }),

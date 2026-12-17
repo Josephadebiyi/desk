@@ -16,7 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode, Suspense } from 'react'
+import { lazy, useEffect, useRef, useState, type ReactNode, Suspense } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CrashGuard } from '../components/CrashGuard'
 import { NotificationsMenu, ProfileMenu } from './TopMenus'
@@ -374,9 +374,12 @@ function Paywall() {
   )
 }
 
+const GuidedSetup = lazy(() => import('./GuidedSetup'))
+
 function Shell() {
   const { loading, live, settings } = useWorkspace()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const { role } = useMembers()
   const { t } = useT()
   const session = useSession()
   // Branch leaders only use Branch reports (and Help).
@@ -388,6 +391,14 @@ function Shell() {
       <div className="d-loading" role="status">
         <span className="spinner dark" /> {t('common.loading')}
       </div>
+    )
+  // New churches answer a few questions first; admins can open it again from Settings (?setup=1).
+  const askSetup = new URLSearchParams(search).has('setup') || (live && settings.setupDone === false && settings.planStatus !== 'expired')
+  if (role === 'admin' && askSetup)
+    return (
+      <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
+        <GuidedSetup />
+      </Suspense>
     )
   return (
     <DashboardFrame>

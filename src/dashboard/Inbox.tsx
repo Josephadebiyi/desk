@@ -1,5 +1,6 @@
 /** Messaging → Inbox: SMS and WhatsApp replies from members, answered straight from ZionDesk. */
-import { Info, MessageCircle, MessageSquareText, Send, UserRound } from 'lucide-react'
+import { WhatsAppLogo } from '../components/WhatsApp'
+import { Info, MessageSquareText, Send, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../i18n'
@@ -112,7 +113,7 @@ export default function Inbox() {
         {list && !list.length && <p className="d-empty-sm">{t('att.inbox.empty')}</p>}
         {list?.map((c) => (
           <button key={c.id} type="button" className={`ib-row ${c.id === openId ? 'is-on' : ''} ${c.unread ? 'is-unread' : ''}`} onClick={() => setOpenId(c.id)}>
-            <span className={`ib-ch ${c.channel === 'WhatsApp' ? 'wa' : 'sms'}`}>{c.channel === 'WhatsApp' ? <MessageCircle size={15} /> : <MessageSquareText size={15} />}</span>
+            <span className={`ib-ch ${c.channel === 'WhatsApp' ? 'wa' : 'sms'}`}>{c.channel === 'WhatsApp' ? <WhatsAppLogo size={16} /> : <MessageSquareText size={15} />}</span>
             <span className="ib-row-main">
               <b>{c.name || c.phone || t('att.inbox.unknown')}</b>
               <small>{c.last_message}</small>

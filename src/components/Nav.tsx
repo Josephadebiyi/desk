@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { ArrowRight, Download, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ThemeToggle } from '../theme'
 import { Logo } from './ui'
@@ -23,8 +23,24 @@ export default function Nav() {
   const [bar, setBar] = useState(true)
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 12))
 
+  // The header floats over the hero, so the hero needs its height (the announcement wraps on phones).
+  const head = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = head.current
+    if (!el) return
+    const root = document.documentElement
+    const ro = new ResizeObserver(() => {
+      if (window.scrollY <= 12 && !el.classList.contains('is-open')) root.style.setProperty('--head-h', `${el.offsetHeight}px`)
+    })
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--head-h')
+    }
+  }, [])
+
   return (
-    <header className={`site-head ${scrolled ? 'is-scrolled' : ''}`}>
+    <header ref={head} className={`site-head ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
       <AnimatePresence initial={false}>
         {bar && !scrolled && (
           <motion.div
@@ -49,7 +65,7 @@ export default function Nav() {
       </AnimatePresence>
 
       <nav className="nav container">
-        <Logo height={38} />
+        <Logo height={34} lime={!scrolled && !open} />
         <ul className="nav-links">
           {LINKS.map((l) => (
             <li key={l.label}>
@@ -66,7 +82,7 @@ export default function Nav() {
           <Link className="nav-login" to="/login">
             {t('site.nav.login')}
           </Link>
-          <Link className="btn btn-lime btn-sm" to="/register">
+          <Link className="btn btn-nav btn-sm" to="/register">
             {t('site.nav.trial')}
           </Link>
         </div>

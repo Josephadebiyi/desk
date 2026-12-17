@@ -32,6 +32,8 @@ export interface ToolContext {
   designRequests: { status: string; title: string }[]
   claims?: { status: string }[]
   messageCost: Record<Channel, number>
+  /** Channels on the church's plan and switched on (Messaging); the server checks again when sending. */
+  openChannels: Channel[]
   /** Messages get a closing prayer (Settings → Ask Ellen); shown on the confirmation. */
   prayerInMessages?: boolean
   actions: {
@@ -536,7 +538,7 @@ export const TOOLS: ToolDef<any>[] = [
     kind: 'bulk',
     description:
       'Prepare a message to an audience. Sends only after the user confirms recipients, channel and cost. Write the full message in `body` exactly as the user asked (thanks, prayers, details) — use {first_name} for the person’s name. ' +
-      'Channel "All" sends on every channel each person has (WhatsApp, SMS and Email); use it unless the user names one channel. ' +
+      'Channel "All" sends on every channel the church has switched on (WhatsApp, SMS and Email); use it unless the user names one channel. ' +
       'Audience: newcomers / visitors / first-timers → audienceType "stage", audienceValue "Newcomer"; new converts → "Convert"; workers → "Worker"; members → "Member".',
     schema: {
       type: 'object',
@@ -566,7 +568,8 @@ export const TOOLS: ToolDef<any>[] = [
     run: (ctx, input) => {
       const everyone = audienceMembers(ctx.members, input.audience)
       const has = (m: Member, ch: Channel) => Boolean(ch === 'Email' ? m.email : ch === 'WhatsApp' ? m.whatsapp || m.phone : m.phone)
-      const channels: Channel[] = input.channel === 'All' ? ['WhatsApp', 'SMS', 'Email'] : [input.channel]
+      const channels: Channel[] = input.channel === 'All' ? ctx.openChannels : ctx.openChannels.filter((c) => c === input.channel)
+      if (!channels.length) return { agent: 'comms', blocks: [{ type: 'notice', text: tr('ai.send.closed', { channel: input.channel === 'All' ? tr('ai.send.allChannels') : input.channel }) }] }
       const perChannel = channels.map((ch) => ({ ch, people: everyone.filter((m) => has(m, ch)) })).filter((x) => x.people.length)
       const reachable = everyone.filter((m) => perChannel.some((x) => x.people.includes(m)))
       const channelLabel = input.channel === 'All' ? tr('ai.send.allChannels') : input.channel

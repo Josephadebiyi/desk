@@ -2,14 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
   Check,
   Eye,
   EyeOff,
-  HandHeart,
   ImagePlus,
   Info,
-  Users,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
@@ -33,74 +30,61 @@ import {
 } from '../lib/auth'
 import { isAdminHost } from '../lib/site'
 import { getSignupCode, normalizeCode } from '../lib/signupCode'
+import GrainField from '../components/GrainField'
 import { CountrySelect, PhoneInput } from '../components/PhoneInput'
 import { countryByCode } from '../lib/countries'
 import { supabase } from '../lib/supabase'
 import { desktopGoogleSignIn } from '../lib/desktop'
+import SundayRundown from './SundayRundown'
 import './auth.css'
 import { tr, useT } from '../i18n'
 import { CHURCH_CURRENCIES, currencyForRegion, formatMoney, guessCurrency, guessRegion, priceWithLocal } from '../lib/currency'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/* ───────────────────────── Layout (reference: split card) ───────────────────────── */
+/* ───────────────────────── Layout (grain panel + form) ───────────────────────── */
 
 interface PanelCard {
   label: string
-  icon?: ReactNode
 }
 
-function AuthLayout({
-  badge,
-  title,
-  sub,
-  cards,
-  active,
-  children,
-}: {
-  badge: string
-  title: ReactNode
-  sub: string
-  cards: PanelCard[]
-  active?: number
-  children: ReactNode
-}) {
+/** Headline and numbered steps for sign-up and password reset. */
+function PanelSteps({ badge, title, sub, cards, active = 0 }: { badge: string; title: ReactNode; sub: string; cards: PanelCard[]; active?: number }) {
+  return (
+    <div className="auth-panel-copy">
+      <span className="auth-badge">{badge}</span>
+      <h1>{title}</h1>
+      <p>{sub}</p>
+      <ol className="auth-steps">
+        {cards.map((c, i) => {
+          const state = i < active ? 'done' : i === active ? 'on' : 'next'
+          return (
+            <li key={c.label} className={`auth-step is-${state}`}>
+              <span className="auth-step-num">{state === 'done' ? <Check size={14} strokeWidth={3} /> : i + 1}</span>
+              <span>{c.label}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+/** `panel` is what fills the textured side: PanelSteps, or the log-in page's SundayRundown. */
+function AuthLayout({ panel, wide = false, children }: { panel: ReactNode; wide?: boolean; children: ReactNode }) {
   const { t } = useT()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
   return (
     <div className="auth">
-      <div className="auth-shell">
+      <div className={`auth-shell ${wide ? 'has-stage' : ''}`}>
         <aside className="auth-panel">
-          <div className="auth-glow g1" />
-          <div className="auth-glow g2" />
+          <GrainField tone="night" seed={1.9} />
           <Link to="/" className="auth-logo" aria-label={t('auth.home')}>
             <img src="/brand/logo-lime.webp" alt="ZionDesk" />
           </Link>
-          <div className="auth-panel-copy">
-            <span className="auth-badge">{badge}</span>
-            <h1>{title}</h1>
-            <p>{sub}</p>
-            <ol className="auth-steps">
-              {cards.map((c, i) => {
-                const state = active === undefined ? 'info' : i < active ? 'done' : i === active ? 'on' : 'next'
-                return (
-                  <motion.li
-                    key={c.label}
-                    className={`auth-step is-${state}`}
-                    layout
-                    transition={{ duration: 0.35 }}
-                  >
-                    <span className="auth-step-num">
-                      {c.icon ?? (state === 'done' ? <Check size={14} strokeWidth={3} /> : i + 1)}
-                    </span>
-                    <span>{c.label}</span>
-                  </motion.li>
-                )
-              })}
-            </ol>
-          </div>
+          {panel}
         </aside>
 
         <main className="auth-main">
@@ -371,21 +355,9 @@ export function Login() {
   if (session.remote && session.session && !session.loading) return <Navigate to={dest} replace />
 
   return (
-    <AuthLayout
-      badge={t('auth.login.badge')}
-      title={
-        <>
-          {t('auth.login.title')} <em>ZionDesk</em>
-        </>
-      }
-      sub={t('auth.login.sub')}
-      cards={[
-        { label: t('site.product.views.members.t'), icon: <Users size={15} /> },
-        { label: t('site.product.views.giving.t'), icon: <HandHeart size={15} /> },
-        { label: t('site.product.views.events.t'), icon: <CalendarDays size={15} /> },
-      ]}
-    >
+    <AuthLayout wide panel={<SundayRundown />}>
       <h2 className="auth-title">{t('site.nav.login')}</h2>
+      <p className="auth-lead">{t('auth.login.sub')}</p>
       <form className="auth-form" onSubmit={submit} noValidate>
         <Notice message={notice} onClose={() => setNotice(null)}>
           {unconfirmed && (
@@ -405,6 +377,8 @@ export function Login() {
             </>
           )}
         </Notice>
+        {google && !staffLogin && <GoogleButton label={t('auth.continueGoogle')} returnTo={dest} onProfile={() => setNotice(notConnected(new NotConnectedError()))} onError={setNotice} />}
+        {google && !staffLogin && <Or />}
         <Field
           label={t('common.emailAddress')}
           name="email"
@@ -425,8 +399,6 @@ export function Login() {
             {t('auth.noAccount')} <Link to="/register">{t('auth.signUp')}</Link>
           </p>
         )}
-        {google && !staffLogin && <Or />}
-        {google && !staffLogin && <GoogleButton label={t('auth.continueGoogle')} returnTo={dest} onProfile={() => setNotice(notConnected(new NotConnectedError()))} onError={setNotice} />}
       </form>
     </AuthLayout>
   )
@@ -609,11 +581,15 @@ export function Register() {
 
   return (
     <AuthLayout
-      badge={fromTrial ? t('auth.reg.trialBadge', { days: 7 }) : t('auth.reg.badge')}
-      title={t('auth.reg.title')}
-      sub={t('auth.reg.sub')}
-      cards={steps.map((label) => ({ label }))}
-      active={step}
+      panel={
+        <PanelSteps
+          badge={fromTrial ? t('auth.reg.trialBadge', { days: 7 }) : t('auth.reg.badge')}
+          title={t('auth.reg.title')}
+          sub={t('auth.reg.sub')}
+          cards={steps.map((label) => ({ label }))}
+          active={step}
+        />
+      }
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -894,11 +870,15 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout
-      badge={t('auth.reset.badge')}
-      title={t('auth.reset.title')}
-      sub={t('auth.reset.sub')}
-      cards={[{ label: t('auth.reset.s1') }, { label: t('auth.reset.s2') }, { label: t('auth.reset.s3') }]}
-      active={0}
+      panel={
+        <PanelSteps
+          badge={t('auth.reset.badge')}
+          title={t('auth.reset.title')}
+          sub={t('auth.reset.sub')}
+          cards={[{ label: t('auth.reset.s1') }, { label: t('auth.reset.s2') }, { label: t('auth.reset.s3') }]}
+          active={0}
+        />
+      }
     >
       <h2 className="auth-title">{t('auth.reset.heading')}</h2>
       <form className="auth-form" onSubmit={submit} noValidate>
@@ -971,7 +951,7 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthLayout badge={t('auth.reset.badge')} title={invite ? t('auth.newPw.inviteTitle') : t('auth.newPw.title')} sub={t('auth.newPw.sub')} cards={[{ label: t('auth.reset.s1') }, { label: t('auth.reset.s2') }, { label: t('auth.reset.s3') }]} active={2}>
+    <AuthLayout panel={<PanelSteps badge={t('auth.reset.badge')} title={invite ? t('auth.newPw.inviteTitle') : t('auth.newPw.title')} sub={t('auth.newPw.sub')} cards={[{ label: t('auth.reset.s1') }, { label: t('auth.reset.s2') }, { label: t('auth.reset.s3') }]} active={2} />}>
       <h2 className="auth-title">{invite ? t('auth.newPw.inviteTitle') : t('auth.newPw.title')}</h2>
       {link === 'checking' ? (
         <p className="auth-switch">{t('auth.newPw.checking')}</p>

@@ -7,8 +7,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { withChurchName } from '../src/emails/sender'
 import { db, HttpError } from './db'
 import { configured, env } from './env'
-import { twilio, smsSenderOf } from './messaging'
-import { sendWhatsApp } from './whatsapp'
+import { sendChat } from './messaging'
 
 export type InboxChannel = 'WhatsApp' | 'SMS'
 const digits = (s: string) => s.replace(/\D/g, '')
@@ -96,10 +95,11 @@ export async function sendReply(conversationId: string, churchId: string, body: 
   const channel = conv.channel as InboxChannel
   if (channel === 'SMS' && !configured.sms) throw new HttpError(503, 'SMS is not set up on the server yet.')
   if (channel === 'WhatsApp' && !configured.whatsapp) throw new HttpError(503, 'WhatsApp is not set up on the server yet.')
-  const providerId =
-    channel === 'WhatsApp' && configured.whatsappCloud
-      ? await sendWhatsApp(conv.phone, text, member?.language ?? church?.default_language ?? 'en', { freeform: Boolean(open) })
-      : await twilio(channel, conv.phone, text, { freeform: Boolean(open), sender: smsSenderOf(church), churchId })
+  const providerId = await sendChat(channel, conv.phone, text, {
+    church: { id: churchId, name: church?.name, sms_sender: church?.sms_sender },
+    lang: member?.language ?? church?.default_language ?? 'en',
+    freeform: Boolean(open),
+  })
   const { data: msg } = await db()
     .from('conversation_messages')
     .insert({ conversation_id: conv.id, church_id: churchId, direction: 'out', body: text, provider_id: providerId ?? null, by_name: byName })
