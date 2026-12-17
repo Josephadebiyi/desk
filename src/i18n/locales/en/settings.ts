@@ -130,9 +130,9 @@ export default {
     switch: 'Switch to {plan}',
     note: 'Billing and invoices connect with the payments backend. Switching here changes which features this workspace can use.',
     points: {
-      essentials: { 0: 'Unlimited members', 1: 'Messaging & email', 2: 'Finance & reports', 3: 'Events & meetings', 4: 'Ellen, your AI assistant', 5: '7 AI flyers per month' },
-      plus: { 0: 'Everything in Essentials', 1: 'Design Studio flyers', 2: 'Online giving & QR codes', 3: 'Branded giving page', 4: '12 AI flyers per month' },
-      max: { 0: 'Everything in Plus', 1: 'Flyers by our design team', 2: 'Designer chat & AI brief', 3: '48-hour delivery', 4: 'Unlimited AI flyers' },
+      essentials: { 0: 'Unlimited members', 1: 'Unlimited email & 30 WhatsApp messages a month', 2: 'Finance & reports', 3: 'Events & meetings', 4: 'Ellen, your AI assistant', 5: '7 AI flyers per month' },
+      plus: { 0: 'Everything in Essentials', 1: 'Design Studio flyers', 2: 'Online giving & QR codes', 3: 'Branded giving page', 4: '12 AI flyers per month', 5: '75 WhatsApp messages & 20 texts a month' },
+      max: { 0: 'Everything in Plus', 1: 'Flyers by our design team', 2: 'Designer chat & AI brief', 3: '48-hour delivery', 4: 'Unlimited AI flyers', 5: 'Unlimited email, WhatsApp & texts' },
     },
   },
   ai: {
@@ -152,7 +152,7 @@ export default {
     suggestions: 'Show proactive suggestions',
     welcomeEmails: "Ellen emails a welcome to every new member (added here or through the QR / join link)",
     prayerInMessages: "Add a short prayer to the end of every message sent to members (written by Ellen to fit the message)",
-    newcomerFollowup: "Every Monday, Ellen thanks Sunday’s newcomers and new converts with a personal prayer — by WhatsApp, SMS and email",
+    newcomerFollowup: "Every Monday, Ellen thanks Sunday’s newcomers and new converts with a personal prayer",
     birthdayReminders: "Ellen emails admins and leaders each morning about today’s and the week’s birthdays (greetings go out automatically on every channel)",
     costs: 'Message cost estimates',
     costsNote: 'Shown before any bulk send so you can see the cost first.',

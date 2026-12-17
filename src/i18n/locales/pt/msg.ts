@@ -1,6 +1,20 @@
 import type { Dict } from '../en'
 const msg: Dict['msg'] = {
-  smsAllowance: "SMS mensais: {used} / {limit} segmentos usados · {remaining} restantes. Reinicia em cada mês civil (UTC). Mensagens longas usam vários segmentos; as tentativas contam.",
+  wa: { business: 'Conta comercial', today: 'Hoje', message: 'Mensagem' },
+  ch: {
+    title: 'Como fala com os membros',
+    sub: 'Escolha os meios que o ZionDesk pode usar. Se desligar um, nenhum membro recebe mensagens por aí: nem da equipa, nem da Ellen, nem agendadas.',
+    subTeam: 'Definido pelo administrador da igreja. As mensagens só saem pelos canais ligados.',
+    unlimited: 'Ilimitado',
+    left: 'Restam {left} de {limit} este mês',
+    leftTrial: 'Restam {left} de {limit} na avaliação',
+    locked: 'Disponível no {plan}',
+    upgrade: 'Mudar de plano',
+    last: 'Mantenha pelo menos um canal ligado',
+    switch: 'Enviar por {channel}',
+    tooMany: 'Esta mensagem precisa de {need} e restam {left}. Escolha um grupo menor ou outro canal.',
+    name: { WhatsApp: 'WhatsApp', Email: 'E-mail', SMS: 'SMS' },
+  },
   title: 'Mensagens',
   what: 'mensagens',
   sent: 'Mensagens enviadas',

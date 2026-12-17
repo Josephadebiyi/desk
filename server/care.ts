@@ -1,7 +1,7 @@
 /**
  * Ellen's pastoral care jobs — the church assistant's routine work:
- *   • Birthdays (daily): a personal prayer to every celebrant on EVERY channel they have — WhatsApp, SMS and email.
- *   • Newcomer follow-up (Mondays): thanks + a personal prayer to Sunday's newcomers and new converts, every channel.
+ *   • Birthdays (daily): a personal prayer to every celebrant, on the plan's automatic channels the church has on.
+ *   • Newcomer follow-up (Mondays): thanks + a personal prayer to Sunday's newcomers and new converts, same channels.
  *   • Birthday reminders (daily): an email to the church's admins and leaders about today's and the week's birthdays.
  * Ellen can also run the first two on request (POST /api/care/…), for one church.
  *
@@ -15,9 +15,9 @@ import { db } from './db'
 import { configured } from './env'
 import { logOutbound } from './inbox'
 import { churchBrand, compose, sendEmails, type Outgoing } from './mail'
-import { claimDeliveries, phoneOf, settleDelivery, smsSenderOf, twilio, TwilioError, TWILIO_ACCOUNT_ERRORS } from './messaging'
+import { claimDeliveries, phoneOf, sendChat, settleDelivery, TwilioError, TWILIO_ACCOUNT_ERRORS } from './messaging'
+import { messagingOf, QuotaError, reserveMessages } from './messageQuota'
 import { ageOn, birthdayPrayers, fallbackBirthdayPrayer, fallbackNewcomerText, newcomerPrayers, type Celebrant } from './prayers'
-import { sendWhatsApp } from './whatsapp'
 
 type Channel = 'WhatsApp' | 'SMS' | 'Email'
 const day = 864e5
@@ -54,18 +54,25 @@ const emptyResult = (): CareResult => ({ people: 0, sent: 0, failed: 0, channels
 const firstName = (p: { full_name: string }) => p.full_name.trim().split(/\s+/)[0] ?? ''
 const celebrant = (p: Person, today: Date): Celebrant => ({ id: p.id, firstName: firstName(p), age: p.dob ? ageOn(String(p.dob), today) : null, gender: p.gender, department: p.department, stage: p.stage, language: asEmailLang(p.language) })
 
-/** The channels this person can be reached on, as switched on for this server. */
-function channelsOf(p: Person): { channel: Channel; to: string }[] {
+/** The channels this person can be reached on: set up on this server and open for their church. */
+function channelsOf(p: Person, open: readonly Channel[]): { channel: Channel; to: string }[] {
   const out: { channel: Channel; to: string }[] = []
   const wa = p.whatsapp || p.phone
   if (wa && configured.whatsapp) out.push({ channel: 'WhatsApp', to: phoneOf(wa) })
   if (p.phone && configured.sms) out.push({ channel: 'SMS', to: phoneOf(p.phone) })
   if (p.email?.trim() && configured.email) out.push({ channel: 'Email', to: p.email.trim() })
-  return out
+  return out.filter((c) => open.includes(c.channel))
 }
 
+/** Channels Ellen may use for this church; none when they can't be read (nothing is sent by mistake). */
+const autoOf = (churchId: string): Promise<Channel[]> =>
+  messagingOf(churchId).then((m) => m.auto, (e) => {
+    console.error('[care channels]', churchId, e instanceof Error ? e.message : e)
+    return []
+  })
+
 /**
- * Sends one message to a person on every channel they have, once per `keyPrefix` + channel.
+ * Sends one message to a person on every open channel they have, once per `keyPrefix` + channel.
  * `chat` is the WhatsApp/SMS text (the church name is added); `email` builds the email.
  * Stops using a channel for the rest of the run when the provider refuses the whole account.
  */
@@ -79,19 +86,21 @@ async function sendEverywhere(
   byName: string,
   result: CareResult,
   broken: Set<Channel>,
+  open: readonly Channel[],
 ) {
   const lang = asEmailLang(p.language)
   const chatBody = withChurchName(chat, church.name)
   const via: Channel[] = []
-  for (const { channel, to } of channelsOf(p)) {
+  for (const { channel, to } of channelsOf(p, open)) {
     if (broken.has(channel)) continue
     const [claim] = await claimDeliveries([{ church_id: church.id, member_id: p.id, channel, language: lang, to_address: to, dedupe_key: `${keyPrefix}:${channel}`, body: channel === 'Email' ? chat : chatBody }])
     if (!claim) continue // already sent on this channel (an earlier run, the scheduler or Ellen)
     try {
       let providerId: string | undefined
-      if (channel === 'Email') [providerId] = await sendEmails([await email(to, lang)])
-      else if (channel === 'WhatsApp' && configured.whatsappCloud) providerId = await sendWhatsApp(to, chatBody, lang)
-      else providerId = await twilio(channel, to, chatBody, { sender: smsSenderOf(church), churchId: church.id })
+      if (channel === 'Email') {
+        await reserveMessages(church.id, 'Email')
+        ;[providerId] = await sendEmails([await email(to, lang)])
+      } else providerId = await sendChat(channel, to, chatBody, { church, lang })
       await settleDelivery(claim.id, { status: 'sent', providerId })
       if (channel !== 'Email') await logOutbound({ churchId: church.id, memberId: p.id, name: p.full_name, to, channel, body: chatBody, providerId, byName }).catch(() => undefined)
       result.sent++
@@ -102,7 +111,7 @@ async function sendEverywhere(
       await settleDelivery(claim.id, { status: 'failed', error: reason })
       result.failed++
       if (!result.errors.includes(`${channel}: ${reason}`)) result.errors.push(`${channel}: ${reason}`)
-      if (e instanceof TwilioError && e.code && TWILIO_ACCOUNT_ERRORS.has(e.code)) broken.add(channel)
+      if (e instanceof QuotaError || (e instanceof TwilioError && e.code && TWILIO_ACCOUNT_ERRORS.has(e.code))) broken.add(channel)
     }
   }
   // One line on the member's record per channel used.
@@ -136,12 +145,14 @@ export async function runBirthdays(opts: { churchId?: string; byName?: string } 
   let q = db().from('members').select('id, church_id, full_name, email, whatsapp, phone, language, dob, gender, department, stage').not('dob', 'is', null).eq('membership_status', 'Active')
   if (opts.churchId) q = q.eq('church_id', opts.churchId)
   const { data } = await q.limit(50000)
-  const todays = ((data ?? []) as Person[]).filter((m) => String(m.dob).slice(5) === mmdd && channelsOf(m).length)
-  result.people = todays.length
+  const todays = ((data ?? []) as Person[]).filter((m) => String(m.dob).slice(5) === mmdd)
   if (!todays.length) return result
   const churches = await churchesById([...new Set(todays.map((m) => m.church_id))])
   for (const [churchId, church] of churches) {
-    const members = todays.filter((m) => m.church_id === churchId)
+    const open = await autoOf(churchId)
+    const members = todays.filter((m) => m.church_id === churchId && channelsOf(m, open).length)
+    result.people += members.length
+    if (!members.length) continue
     const prayers = await birthdayPrayers(church.name, members.map((m) => celebrant(m, today)))
     const brand = await churchBrand(churchId)
     const broken = new Set<Channel>()
@@ -160,6 +171,7 @@ export async function runBirthdays(opts: { churchId?: string; byName?: string } 
         opts.byName ?? 'Ellen (automatic)',
         result,
         broken,
+        open,
       )
     }
   }
@@ -216,7 +228,8 @@ export async function runNewcomerFollowups(opts: { churchId?: string; byName?: s
     // Automatic runs respect the church's switch; Ellen on request always runs.
     if (!opts.churchId && !setting(church, 'newcomerFollowup')) continue
     try {
-      const people = (await sundayNewcomers(churchId)).filter((p) => channelsOf(p).length)
+      const open = await autoOf(churchId)
+      const people = (await sundayNewcomers(churchId)).filter((p) => channelsOf(p, open).length)
       result.people += people.length
       if (!people.length) continue
       const today = new Date()
@@ -238,6 +251,7 @@ export async function runNewcomerFollowups(opts: { churchId?: string; byName?: s
           opts.byName ?? 'Ellen (automatic)',
           result,
           broken,
+          open,
         )
       }
     } catch (e) {
@@ -295,9 +309,9 @@ export async function runBirthdayReminders() {
 }
 
 const REMIND: Record<EmailLang, { subject: string; intro: string; outro: string; today: string; tomorrow: string }> = {
-  en: { subject: 'Birthdays this week', intro: 'Good morning! Here are the birthdays coming up in your church:', outro: 'Ellen sends each of them a birthday prayer on WhatsApp, SMS and email on the day. A personal call or visit from you will mean a lot.', today: 'today', tomorrow: 'tomorrow' },
-  es: { subject: 'Cumpleaños de esta semana', intro: '¡Buenos días! Estos son los próximos cumpleaños de tu iglesia:', outro: 'Ellen envía a cada uno una oración de cumpleaños por WhatsApp, SMS y correo ese día. Una llamada o visita tuya significará mucho.', today: 'hoy', tomorrow: 'mañana' },
-  fr: { subject: 'Anniversaires de la semaine', intro: 'Bonjour ! Voici les prochains anniversaires de votre église :', outro: 'Ellen envoie à chacun une prière d’anniversaire par WhatsApp, SMS et e-mail le jour même. Un appel ou une visite de votre part comptera beaucoup.', today: 'aujourd’hui', tomorrow: 'demain' },
-  de: { subject: 'Geburtstage diese Woche', intro: 'Guten Morgen! Diese Geburtstage stehen in deiner Gemeinde an:', outro: 'Ellen schickt allen am Tag ein Geburtstagsgebet per WhatsApp, SMS und E-Mail. Ein persönlicher Anruf oder Besuch von dir bedeutet viel.', today: 'heute', tomorrow: 'morgen' },
-  pt: { subject: 'Aniversários desta semana', intro: 'Bom dia! Estes são os próximos aniversários da sua igreja:', outro: 'A Ellen envia a cada um uma oração de aniversário por WhatsApp, SMS e e-mail no dia. Uma ligação ou visita sua fará toda a diferença.', today: 'hoje', tomorrow: 'amanhã' },
+  en: { subject: 'Birthdays this week', intro: 'Good morning! Here are the birthdays coming up in your church:', outro: 'Ellen sends each of them a birthday prayer on the day. A personal call or visit from you will mean a lot.', today: 'today', tomorrow: 'tomorrow' },
+  es: { subject: 'Cumpleaños de esta semana', intro: '¡Buenos días! Estos son los próximos cumpleaños de tu iglesia:', outro: 'Ellen envía a cada uno una oración de cumpleaños ese día. Una llamada o visita tuya significará mucho.', today: 'hoy', tomorrow: 'mañana' },
+  fr: { subject: 'Anniversaires de la semaine', intro: 'Bonjour ! Voici les prochains anniversaires de votre église :', outro: 'Ellen envoie à chacun une prière d’anniversaire le jour même. Un appel ou une visite de votre part comptera beaucoup.', today: 'aujourd’hui', tomorrow: 'demain' },
+  de: { subject: 'Geburtstage diese Woche', intro: 'Guten Morgen! Diese Geburtstage stehen in deiner Gemeinde an:', outro: 'Ellen schickt allen am Tag ein Geburtstagsgebet. Ein persönlicher Anruf oder Besuch von dir bedeutet viel.', today: 'heute', tomorrow: 'morgen' },
+  pt: { subject: 'Aniversários desta semana', intro: 'Bom dia! Estes são os próximos aniversários da sua igreja:', outro: 'A Ellen envia a cada um uma oração de aniversário no dia. Uma ligação ou visita sua fará toda a diferença.', today: 'hoje', tomorrow: 'amanhã' },
 }

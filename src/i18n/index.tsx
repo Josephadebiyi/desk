@@ -98,18 +98,25 @@ interface Prefs {
   chosen: boolean // first-time popup answered
 }
 
+/** The website in one language has its own address for search engines: /es, /fr, /de, /pt. */
+export const langOfPath = (path: string): Lang | null => {
+  const seg = path.replace(/^\/+|\/+$/g, '')
+  return isLang(seg) && seg !== 'en' ? seg : null
+}
+
 function initialPrefs(): Prefs {
+  const fromPath = typeof window === 'undefined' ? null : langOfPath(window.location.pathname)
   try {
     const raw = localStorage.getItem(PREF_KEY)
     if (raw) {
       const p = JSON.parse(raw) as Partial<Prefs>
-      return { ui: isLang(p.ui) ? p.ui : 'en', comm: isLang(p.comm) ? p.comm : 'en', chosen: !!p.chosen }
+      return { ui: fromPath ?? (isLang(p.ui) ? p.ui : 'en'), comm: isLang(p.comm) ? p.comm : 'en', chosen: !!p.chosen }
     }
   } catch {
     /* ignore */
   }
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2)
-  const guess = isLang(nav) ? nav : 'en'
+  const guess = fromPath ?? (isLang(nav) ? nav : 'en')
   return { ui: guess, comm: guess, chosen: false }
 }
 
@@ -164,10 +171,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
   }, [prefs])
-
-  useEffect(() => {
-    document.title = translate(active, 'site.metaTitle')
-  }, [active])
 
   // Keep the module-level language in sync during render, so formatters match.
   currentLang = active

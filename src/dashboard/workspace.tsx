@@ -6,6 +6,7 @@ import { useSession } from '../lib/session'
 import { api as callApi } from '../lib/api'
 import { loadWorkspace, ws as db } from '../data/remote'
 import type { ManualMethod } from '../lib/giveMethods'
+import { channelStates, type ChannelState, type ChannelSwitches } from '../lib/channels'
 
 /**
  * Church workspace data (everything except members): settings, events, messages,
@@ -25,6 +26,10 @@ export interface Settings {
   denomination: string
   /** SMS sender name (up to 11 letters/numbers); null = made from the church name. */
   smsSender?: string | null
+  /** Ways to message members the church switched off, e.g. { SMS: false }. Live: changed through the server. */
+  messageChannels?: ChannelSwitches
+  /** False for a new church until the guided setup is finished or skipped. */
+  setupDone?: boolean
   currency: string
   branches: string[]
   departments: string[]
@@ -123,6 +128,8 @@ export interface ChurchEvent {
   invited: number
   attendance: number | null
   notes: string
+  /** Email everyone invited the day before (on unless set to false). */
+  remind?: boolean
 }
 
 export interface Expense {
@@ -326,6 +333,13 @@ interface WorkspaceApi {
   campaigns: Campaign[]
   /** Saves and (unless scheduled) sends; resolves with the delivery result in live mode. */
   addCampaign: (c: Omit<Campaign, 'id' | 'createdAt'>) => Promise<SendResult | null>
+  /** Every way to message members: on the plan or not, switched on or off, and what is left. */
+  channels: ChannelState[]
+  /** The free trial counts messages once, not per month. */
+  channelsTrial: boolean
+  reloadChannels: () => Promise<void>
+  /** Switch one on or off for all messages to members. Rejects with the server's reason. */
+  setChannel: (id: Channel, on: boolean) => Promise<void>
   expenses: Expense[]
   addExpense: (x: Omit<Expense, 'id'>) => void
   removeExpense: (id: string) => void
@@ -375,6 +389,21 @@ export function WorkspaceProvider({ children, demo = false }: { children: ReactN
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null)
   const [aiSettings, setAiSettings] = useState<Record<string, unknown> | null>(null)
 
+  // Live: the server's answer (allowance and use). Until it arrives, the plan's own numbers.
+  const [serverChannels, setServerChannels] = useState<ChannelState[] | null>(null)
+  const reloadChannels = useCallback(async () => {
+    if (!churchId) return
+    try {
+      setServerChannels((await callApi<{ channels: ChannelState[] }>('/messaging/channels')).channels)
+    } catch (e) {
+      console.error('[channels]', e)
+    }
+  }, [churchId])
+  const channels = useMemo(
+    () => serverChannels ?? channelStates({ plan: settings.plan, status: settings.planStatus, switches: settings.messageChannels }),
+    [serverChannels, settings.plan, settings.planStatus, settings.messageChannels],
+  )
+
   const reload = useCallback(async () => {
     if (!churchId) return
     try {
@@ -403,7 +432,8 @@ export function WorkspaceProvider({ children, demo = false }: { children: ReactN
     if (!churchId) return
     setLoading(true)
     reload()
-  }, [churchId, reload])
+    reloadChannels()
+  }, [churchId, reload, reloadChannels])
 
   const api = useMemo<WorkspaceApi>(() => {
     const now = () => new Date().toISOString()
@@ -441,12 +471,20 @@ export function WorkspaceProvider({ children, demo = false }: { children: ReactN
         try {
           const r = await db.addCampaign(churchId, created)
           if (r) setStatus(r.sent ? 'Sent' : r.failed ? 'Failed' : 'Queued')
+          void reloadChannels()
           return r
         } catch (e) {
           console.error('[send]', e)
           setStatus('Failed')
           return { recipients: c.recipients, sent: 0, failed: c.recipients, queued: 0, error: e instanceof Error ? e.message : 'send failed', waiting: false }
         }
+      },
+      channels,
+      channelsTrial: settings.planStatus === 'trial',
+      reloadChannels,
+      setChannel: async (id, on) => {
+        if (live) setServerChannels((await callApi<{ channels: ChannelState[] }>('/messaging/channels', { channel: id, on })).channels)
+        setSettings((s) => ({ ...s, messageChannels: { ...s.messageChannels, [id]: on } }))
       },
       expenses,
       addExpense: (x) => {
@@ -576,7 +614,7 @@ export function WorkspaceProvider({ children, demo = false }: { children: ReactN
         setClaims(() => SEED.claims())
       },
     }
-  }, [live, loading, trialEndsAt, reload, aiSettings, churchId, settings, events, campaigns, expenses, anonGifts, designs, requests, team, links, claims, templates, setLinks, setClaims, setTemplates, setSettings, setEvents, setCampaigns, setExpenses, setAnonGifts, setDesigns, setRequests, setTeam])
+  }, [live, loading, trialEndsAt, reload, channels, reloadChannels, aiSettings, churchId, settings, events, campaigns, expenses, anonGifts, designs, requests, team, links, claims, templates, setLinks, setClaims, setTemplates, setSettings, setEvents, setCampaigns, setExpenses, setAnonGifts, setDesigns, setRequests, setTeam])
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }

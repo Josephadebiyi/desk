@@ -12,6 +12,13 @@ import { env } from './env'
 const GRAPH = 'https://graph.facebook.com/v21.0'
 const TEMPLATE_LANG: Record<string, string> = { en: 'en', es: 'es', fr: 'fr', de: 'de', pt: 'pt_PT' }
 
+/** Meta answered "no": the message was not accepted. */
+export class WhatsAppError extends Error {
+  constructor(message: string, readonly code?: number) {
+    super(message)
+  }
+}
+
 async function post(body: unknown) {
   const res = await fetch(`${GRAPH}/${env.waPhoneId}/messages`, {
     method: 'POST',
@@ -19,7 +26,7 @@ async function post(body: unknown) {
     body: JSON.stringify(body),
   })
   const data = (await res.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message?: string; code?: number } }
-  if (!res.ok) throw Object.assign(new Error(data.error?.message ?? `WhatsApp ${res.status}`), { code: data.error?.code })
+  if (!res.ok) throw new WhatsAppError(data.error?.message ?? `WhatsApp ${res.status}`, data.error?.code)
   return data.messages?.[0]?.id
 }
 

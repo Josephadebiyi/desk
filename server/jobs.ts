@@ -10,6 +10,7 @@ import { db } from './db'
 import { configured } from './env'
 import { churchBrand, compose, sendEmails } from './mail'
 import { audienceMembers, claimDeliveries, sendCampaign, settleDelivery, type Audience } from './messaging'
+import { assertCanSend, reserveMessages } from './messageQuota'
 import { runBirthdayReminders, runBirthdays, runNewcomerFollowups } from './care'
 import { cancelSubscription, listSubscriptions } from './flutterwave'
 import { disableSubscription, subscriptionsOf } from './paystack'
@@ -36,7 +37,7 @@ export async function runHourly() {
     const from = new Date(now.getTime() + 23 * 3600e3)
     const to = new Date(now.getTime() + 24 * 3600e3)
     const days = [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)]
-    const { data: events } = await db().from('events').select('id, church_id, title, date, start_time, google_meet, meet_link, audience').in('date', [...new Set(days)])
+    const { data: events } = await db().from('events').select('id, church_id, title, date, start_time, google_meet, meet_link, audience').eq('remind', true).in('date', [...new Set(days)])
     for (const e of events ?? []) {
       const start = new Date(`${e.date}T${e.start_time}`)
       if (start < from || start >= to) continue
@@ -45,6 +46,14 @@ export async function runHourly() {
       if (count) continue
       const { data: church } = await db().from('churches').select('name').eq('id', e.church_id).single()
       const people = (await audienceMembers(e.church_id, e.audience as Audience)).filter((m) => m.email)
+      if (!people.length) continue
+      // Email switched off, or not enough left for everyone: no reminder for this event.
+      try {
+        await assertCanSend(e.church_id, 'Email', people.length)
+      } catch (err) {
+        console.log(`[event reminder] ${e.id} skipped: ${err instanceof Error ? err.message : err}`)
+        continue
+      }
       const brand = await churchBrand(e.church_id)
       // Claim each person first: a second run (or a retry after a crash) skips everyone already claimed.
       const claimed = await claimDeliveries(
@@ -67,7 +76,10 @@ export async function runHourly() {
       let ids: (string | undefined)[] = []
       let failure = ''
       try {
-        if (mails.length) ids = await sendEmails(mails)
+        if (mails.length) {
+          await reserveMessages(e.church_id, 'Email', mails.length)
+          ids = await sendEmails(mails)
+        }
       } catch (err) {
         failure = err instanceof Error ? err.message : 'send failed'
       }

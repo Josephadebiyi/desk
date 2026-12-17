@@ -131,9 +131,9 @@ const settings: Dict['settings'] = {
     switch: 'Zu {plan} wechseln',
     note: 'Abrechnung und Rechnungen werden mit dem Zahlungssystem verbunden. Ein Wechsel hier ändert die verfügbaren Funktionen.',
     points: {
-      essentials: { 0: 'Unbegrenzt Mitglieder', 1: 'Nachrichten & E-Mail', 2: 'Finanzen & Berichte', 3: 'Veranstaltungen & Meetings', 4: 'Ellen, deine KI-Assistentin', 5: '7 KI-Flyer pro Monat' },
-      plus: { 0: 'Alles aus Essentials', 1: 'Flyer im Design-Studio', 2: 'Online-Spenden & QR-Codes', 3: 'Spendenseite im eigenen Design', 4: '12 KI-Flyer pro Monat' },
-      max: { 0: 'Alles aus Plus', 1: 'Flyer von unserem Designteam', 2: 'Designer-Chat & KI-Briefing', 3: 'Lieferung in 48 Stunden', 4: 'Unbegrenzt KI-Flyer' },
+      essentials: { 0: 'Unbegrenzt Mitglieder', 1: 'Unbegrenzt E-Mails & 30 WhatsApp-Nachrichten pro Monat', 2: 'Finanzen & Berichte', 3: 'Veranstaltungen & Meetings', 4: 'Ellen, deine KI-Assistentin', 5: '7 KI-Flyer pro Monat' },
+      plus: { 0: 'Alles aus Essentials', 1: 'Flyer im Design-Studio', 2: 'Online-Spenden & QR-Codes', 3: 'Spendenseite im eigenen Design', 4: '12 KI-Flyer pro Monat', 5: '75 WhatsApp-Nachrichten & 20 SMS pro Monat' },
+      max: { 0: 'Alles aus Plus', 1: 'Flyer von unserem Designteam', 2: 'Designer-Chat & KI-Briefing', 3: 'Lieferung in 48 Stunden', 4: 'Unbegrenzt KI-Flyer', 5: 'Unbegrenzt E-Mail, WhatsApp & SMS' },
     },
   },
   ai: {
@@ -153,7 +153,7 @@ const settings: Dict['settings'] = {
     suggestions: 'Proaktive Vorschläge anzeigen',
     welcomeEmails: "Ellen schickt jedem neuen Mitglied eine Willkommens-E-Mail (hier hinzugefügt oder über den Anmelde-Link / QR-Code)",
     prayerInMessages: "Am Ende jeder Nachricht an Mitglieder ein kurzes Gebet anfügen (von Ellen passend zur Nachricht geschrieben)",
-    newcomerFollowup: "Jeden Montag dankt Ellen den Gästen und Neubekehrten vom Sonntag mit einem persönlichen Gebet – per WhatsApp, SMS und E-Mail",
+    newcomerFollowup: "Jeden Montag dankt Ellen den Gästen und Neubekehrten vom Sonntag mit einem persönlichen Gebet",
     birthdayReminders: "Ellen schickt Admins und Leitern jeden Morgen die Geburtstage von heute und dieser Woche (Glückwünsche gehen automatisch über alle Kanäle raus)",
     costs: 'Geschätzte Nachrichtenkosten',
     costsNote: 'Wird vor jedem Massenversand angezeigt, damit du die Kosten zuerst siehst.',

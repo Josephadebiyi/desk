@@ -262,7 +262,8 @@ export default function Overview() {
 /** Send one member a birthday message by Email, WhatsApp or SMS (once per channel per day — the server checks). */
 function BirthdaySend({ m, prayer, onDone }: { m: Member; prayer: string; onDone: () => void }) {
   const { t } = useT()
-  const channels = (['Email', 'WhatsApp', 'SMS'] as const).filter((c) => (c === 'Email' ? m.email : c === 'WhatsApp' ? m.whatsapp || m.phone : m.phone))
+  const { channels: ways } = useWorkspace()
+  const channels = (['Email', 'WhatsApp', 'SMS'] as const).filter((c) => ways.some((w) => w.id === c && w.open)).filter((c) => (c === 'Email' ? m.email : c === 'WhatsApp' ? m.whatsapp || m.phone : m.phone))
   const [channel, setChannel] = useState<(typeof channels)[number] | undefined>(channels[0])
   const [text, setText] = useState(() => prayer || tpl('birthday', {}, m.language))
   const [state, setState] = useState<{ busy?: boolean; ok?: string; error?: string }>({})

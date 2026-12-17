@@ -131,9 +131,9 @@ const settings: Dict['settings'] = {
     switch: 'Passer à {plan}',
     note: 'La facturation se connecte au système de paiement. Changer ici modifie les fonctions disponibles pour cet espace.',
     points: {
-      essentials: { 0: 'Membres illimités', 1: 'Messages et e-mails', 2: 'Finances et rapports', 3: 'Événements et réunions', 4: 'Ellen, votre assistante IA', 5: '7 flyers IA par mois' },
-      plus: { 0: 'Tout Essentials', 1: 'Flyers avec le Studio de design', 2: 'Dons en ligne et QR codes', 3: 'Page de dons à vos couleurs', 4: '12 flyers IA par mois' },
-      max: { 0: 'Tout Plus', 1: 'Flyers réalisés par notre équipe', 2: 'Chat avec le designer et brief IA', 3: 'Livraison en 48 heures', 4: 'Flyers IA illimités' },
+      essentials: { 0: 'Membres illimités', 1: 'E-mails illimités et 30 messages WhatsApp par mois', 2: 'Finances et rapports', 3: 'Événements et réunions', 4: 'Ellen, votre assistante IA', 5: '7 flyers IA par mois' },
+      plus: { 0: 'Tout Essentials', 1: 'Flyers avec le Studio de design', 2: 'Dons en ligne et QR codes', 3: 'Page de dons à vos couleurs', 4: '12 flyers IA par mois', 5: '75 messages WhatsApp et 20 SMS par mois' },
+      max: { 0: 'Tout Plus', 1: 'Flyers réalisés par notre équipe', 2: 'Chat avec le designer et brief IA', 3: 'Livraison en 48 heures', 4: 'Flyers IA illimités', 5: 'E-mails, WhatsApp et SMS illimités' },
     },
   },
   ai: {
@@ -153,7 +153,7 @@ const settings: Dict['settings'] = {
     suggestions: 'Afficher des suggestions proactives',
     welcomeEmails: "Ellen envoie un e-mail de bienvenue à chaque nouveau membre (ajouté ici ou via le lien / QR d’inscription)",
     prayerInMessages: "Ajouter une courte prière à la fin de chaque message aux membres (écrite par Ellen selon le message)",
-    newcomerFollowup: "Chaque lundi, Ellen remercie les visiteurs et nouveaux convertis du dimanche avec une prière personnelle — par WhatsApp, SMS et e-mail",
+    newcomerFollowup: "Chaque lundi, Ellen remercie les visiteurs et nouveaux convertis du dimanche avec une prière personnelle",
     birthdayReminders: "Ellen envoie chaque matin aux administrateurs et responsables les anniversaires du jour et de la semaine (les vœux partent automatiquement sur tous les canaux)",
     costs: 'Coût estimé des messages',
     costsNote: 'Affiché avant tout envoi groupé pour voir le coût d’abord.',

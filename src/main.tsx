@@ -7,6 +7,7 @@ import { I18nProvider } from './i18n'
 import { SessionProvider } from './lib/session.tsx'
 import { isAdminHost } from './lib/site'
 import { captureSignupCode } from './lib/signupCode'
+import PageMeta from './components/PageMeta'
 
 captureSignupCode()
 
@@ -61,6 +62,7 @@ createRoot(document.getElementById('root')!).render(
     <SessionProvider>
     <ThemeProvider>
     <BrowserRouter>
+      {!ADMIN_HOST && <PageMeta />}
       <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
       {ADMIN_HOST ? (
         <Routes>

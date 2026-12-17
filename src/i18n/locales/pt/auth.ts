@@ -95,9 +95,12 @@ const auth: Dict['auth'] = {
     max: 'Tudo + folhetos da nossa equipa em 48 h',
   },
   login: {
-    badge: 'Que bom vê-lo 👋',
-    title: 'Bem-vindo de volta ao',
     sub: 'Continue exatamente onde o seu ministério ficou.',
+    stageA: 'O seu domingo,',
+    stageB: 'em boas mãos.',
+    doors: 'Abertura de portas',
+    checkedIn: 'pessoas registadas',
+    newcomer: 'Visitante novo',
   },
   reg: {
     step1: 'Crie a sua conta',

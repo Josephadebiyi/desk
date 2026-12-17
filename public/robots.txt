@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /email-preview
+
+Sitemap: https://ziondesk.com/sitemap.xml

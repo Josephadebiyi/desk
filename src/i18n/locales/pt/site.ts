@@ -24,7 +24,8 @@ const site: Dict['site'] = {
     chat1: '12 visitantes novos no domingo. Atribuí os acompanhamentos à equipa de boas-vindas.',
     chat2: 'Oferta de domingo: <b>{amount}</b> recebidos. Recibos enviados a 96 doadores ✓',
   },
-  metaTitle: 'ZionDesk — Gestão da igreja simplificada',
+  metaTitle: 'Software de gestão de igrejas tudo em um | ZionDesk',
+  metaDesc: 'Membros, ofertas, eventos e mensagens por WhatsApp, e-mail e SMS num só lugar. Menos administração, mais ministério. A partir de {price} por mês.',
   trust: "Feito para igrejas de todos os tamanhos e tradições",
   trustTypes: "Pentecostais|Batistas|Anglicanas|Paróquias católicas|Metodistas|Não denominacionais|Igrejas em casa",
   timeline: {
@@ -42,7 +43,7 @@ const site: Dict['site'] = {
   bento: {
     h2a: 'Tudo o que a sua igreja precisa,', pill: 'num só lugar',
     sub: 'Substitua folhas de cálculo, grupos de conversa e cinco aplicações diferentes. Um só acesso para toda a equipa.',
-    tiles: { church: 'Tudo num só', finance: 'Finanças e relatórios', messaging: 'SMS e mensagens', email: 'Campanhas de e-mail', events: 'Eventos e reuniões', community: 'Grupos e voluntários', design: 'Folhetos e cartazes', giving: 'Ofertas online', qr: 'Códigos QR' },
+    tiles: { church: 'Tudo num só', finance: 'Finanças e relatórios', messaging: 'WhatsApp e SMS', email: 'Campanhas de e-mail', events: 'Eventos e reuniões', community: 'Grupos e voluntários', design: 'Folhetos e cartazes', giving: 'Ofertas online', qr: 'Códigos QR' },
     plus: 'Plus', meetTitle: 'Reuniões via Google Meet', cta1: 'Veja como', cta2: 'o ZionDesk trabalha', cta3: 'por si.',
   },
   product: {
@@ -51,7 +52,7 @@ const site: Dict['site'] = {
     views: {
       members: { t: 'Membros e acompanhamento', x: 'Perfis, famílias, equipas de ministério e acompanhamentos num só lugar.' },
       giving: { t: 'Ofertas e finanças', x: 'Dízimos, ofertas e despesas com relatórios que a sua direção vai adorar.' },
-      messages: { t: 'Mensagens e e-mail', x: 'SMS e e-mail para toda a igreja ou um pequeno grupo — no idioma de cada membro.' },
+      messages: { t: 'Mensagens e e-mail', x: 'WhatsApp, SMS e e-mail para toda a igreja ou um pequeno grupo — no idioma de cada membro.' },
       events: { t: 'Eventos e reuniões', x: 'Planeie encontros e convide membros para reuniões online automaticamente.' },
       assistant: { t: 'Ellen, a sua assistente de IA', x: 'Redige anúncios, planeia eventos e responde a perguntas sobre a sua igreja.' },
     },
@@ -59,7 +60,7 @@ const site: Dict['site'] = {
     search: 'Pesquisar membros, eventos…',
     m: { h: 'Membros', sub: '1248 pessoas · 32 equipas de ministério', add: 'Adicionar membro', newGuest: 'Visitante novo', active: 'Ativo', followUp: 'Acompanhamento', worship: 'Louvor', ushering: 'Receção', admin: 'Administração', elders: 'Anciãos', youth: 'Jovens' },
     g: { h: 'Ofertas', sub: 'Resumo de outubro', export: 'Exportar', month: 'Este mês', givers: 'Doadores', recurring: 'Recorrentes' },
-    msg: { h: 'Nova mensagem', to: 'Para: Ministério de jovens · 86 pessoas', send: 'Enviar SMS', m1: 'O culto de jovens começa hoje às 18h — traz um amigo! 🙌', m2: 'Ámen, lá estaremos!', m3: 'Posso levar o meu primo?', m4: 'Claro, todos são bem-vindos 💜' },
+    msg: { h: 'Nova mensagem', to: 'Para: Ministério de jovens · 86 pessoas', send: 'Enviar WhatsApp', m1: 'O culto de jovens começa hoje às 18h — traz um amigo! 🙌', m2: 'Ámen, lá estaremos!', m3: 'Posso levar o meu primo?', m4: 'Claro, todos são bem-vindos 💜' },
     ev: { h: 'Eventos', sub: 'Esta semana', new: 'Novo evento', sun: 'DOM', wed: 'QUA', fri: 'SEX', e1: 'Culto de domingo', e2: 'Estudo bíblico', e3: 'Noite de louvor', inPerson: 'Presencial', going: '342 confirmados', invited: '48 convidados', flyer: 'Folheto partilhado' },
     ai: { h: 'Ellen', sub: 'Conhece o calendário e as equipas da sua igreja', m1: 'Escreve um lembrete para o culto de batismos de domingo', m2: 'Feito — um lembrete caloroso para 124 membros, cada um no seu idioma, agendado para sábado às 9h. Faço também um folheto?', m3: 'Sim, por favor!' },
   },
@@ -95,13 +96,13 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Preços', h2: 'Preços simples para cada igreja', sub: 'Comece com uma avaliação gratuita de {days} dias. Mude de plano quando quiser.', perMonth: '/mês', local: '≈ {amount}/mês na sua moeda', cta: 'Começar avaliação gratuita',
-    essentials: { blurb: 'Gestão completa da igreja', badge: '', f: 'Membros ilimitados|Check-in de domingo por QR|7 folhetos com IA por mês|Gestão de membros e equipas|E-mail e SMS em 5 idiomas|Controlo financeiro e relatórios|Eventos e reuniões online|Ellen, a sua assistente de IA|Apoio prioritário' },
-    plus: { blurb: 'Tudo, mais design e ofertas', badge: 'Mais popular', f: 'Tudo do Essentials|12 folhetos com IA por mês|Estúdio de design — folhetos e cartazes|Ofertas e doações online|ZionDesk Payments ou o seu banco|Códigos QR para registo, ofertas e eventos|Página de ofertas com a sua marca|Acompanhamento automático após domingos em falta' },
-    max: { blurb: 'Todas as funções + a nossa equipa de design', badge: 'Tudo incluído', f: 'Tudo do Ministry Plus|Folhetos com IA ilimitados|8 pedidos de flyer ao designer por mês (extras $10)|Chat direto com o seu designer|A Ellen recolhe detalhes e inspiração|Folhetos prontos em 48 horas' },
+    essentials: { blurb: 'Gestão completa da igreja', badge: '', f: 'Membros ilimitados|Check-in de domingo por QR|7 folhetos com IA por mês|Gestão de membros e equipas|E-mail ilimitado e 30 mensagens de WhatsApp por mês|Controlo financeiro e relatórios|Eventos e reuniões online|Ellen, a sua assistente de IA|Apoio prioritário' },
+    plus: { blurb: 'Tudo, mais design e ofertas', badge: 'Mais popular', f: 'Tudo do Essentials|75 mensagens de WhatsApp e 20 SMS por mês|12 folhetos com IA por mês|Estúdio de design — folhetos e cartazes|Ofertas e doações online|ZionDesk Payments ou o seu banco|Códigos QR para registo, ofertas e eventos|Página de ofertas com a sua marca|Acompanhamento automático após domingos em falta' },
+    max: { blurb: 'Todas as funções + a nossa equipa de design', badge: 'Tudo incluído', f: 'Tudo do Ministry Plus|E-mail, WhatsApp e SMS ilimitados|Folhetos com IA ilimitados|8 pedidos de flyer ao designer por mês (extras $10)|Chat direto com o seu designer|A Ellen recolhe detalhes e inspiração|Folhetos prontos em 48 horas' },
   },
   faq: {
     h2: 'Perguntas? Temos respostas.', sub: 'Não encontra o que procura? A nossa equipa ajuda com todo o gosto.',
-    q1: 'O que inclui o ZionDesk?', a1: 'Gestão de membros e equipas, eventos e reuniões online, controlo financeiro e relatórios, e-mail e SMS, e a Ellen, a sua assistente de IA. O Ministry Plus acrescenta o Estúdio de design, ofertas online e códigos QR. O Ministry Max acrescenta folhetos feitos pela equipa de design do ZionDesk.',
+    q1: 'O que inclui o ZionDesk?', a1: 'Gestão de membros e equipas, eventos e reuniões online, controlo financeiro e relatórios, e-mail e WhatsApp, e a Ellen, a sua assistente de IA. O Ministry Plus acrescenta SMS, o Estúdio de design, ofertas online e códigos QR. O Ministry Max acrescenta folhetos feitos pela equipa de design do ZionDesk.',
     q2: 'Como funcionam os pedidos de folhetos no Ministry Max?', a2: 'Peça um folheto no seu painel. A Ellen recolhe os detalhes do evento e a inspiração que enviar, fala diretamente com o seu designer e recebe o folheto pronto em 48 horas.',
     q3: 'O ZionDesk é fácil para principiantes?', a3: 'Sim. Tem uma interface simples, modelos, integração guiada e tutoriais dentro da aplicação.',
     q4: 'Como recebemos as ofertas?', a4: 'No Ministry Plus escolhe: receber ofertas através do ZionDesk Payments ou adicionar a conta bancária da igreja para os membros ofertarem diretamente por transferência.',

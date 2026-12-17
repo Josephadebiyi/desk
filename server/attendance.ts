@@ -15,8 +15,8 @@ import { db } from './db'
 import { configured, env } from './env'
 import { logOutbound } from './inbox'
 import { compose, sendEmail } from './mail'
-import { phoneOf, twilio, smsSenderOf } from './messaging'
-import { sendWhatsApp } from './whatsapp'
+import { phoneOf, sendChat } from './messaging'
+import { messagingOf, QuotaError, reserveMessages } from './messageQuota'
 
 /** Plans that include automatic follow-ups. */
 export const FOLLOWUP_PLANS = ['plus', 'max']
@@ -119,29 +119,45 @@ const DEFAULT_TEXT: Record<string, string> = {
 }
 export const defaultFollowupText = (lang: string) => DEFAULT_TEXT[asEmailLang(lang)]
 
-/** Sends one check-up message: WhatsApp → SMS → email, whichever the person has. */
-export async function sendFollowup(churchId: string, a: Absentee, byName: string, custom = '') {
+/**
+ * Sends one check-up message: WhatsApp → SMS → email, the first one the person has, the church has switched on and
+ * still has messages for. `auto`: sent by ZionDesk itself, so only the plan's automatic channels.
+ */
+export async function sendFollowup(churchId: string, a: Absentee, byName: string, custom = '', auto = false) {
   const { data: church } = await db().from('churches').select('*').eq('id', churchId).single()
   const churchName = church?.name ?? ''
   const first = a.name.split(' ')[0]
   const text = (custom.trim() || defaultFollowupText(a.language)).replace(/\{first_name\}/g, first).replace(/\{church\}/g, churchName)
   let channel: 'WhatsApp' | 'SMS' | 'Email' | null = null
   let providerId: string | undefined
-  const wa = a.whatsapp || a.phone
-  if (wa && configured.whatsapp) {
-    const body = withChurchName(text, churchName)
-    providerId = configured.whatsappCloud ? await sendWhatsApp(wa, body, a.language) : await twilio('WhatsApp', phoneOf(wa), body)
-    channel = 'WhatsApp'
-    await logOutbound({ churchId, memberId: a.memberId, name: a.name, to: wa, channel, body, providerId, byName })
-  } else if (a.phone && configured.sms) {
-    const body = withChurchName(text, churchName)
-    providerId = await twilio('SMS', phoneOf(a.phone), body, { sender: smsSenderOf(church), churchId })
-    channel = 'SMS'
-    await logOutbound({ churchId, memberId: a.memberId, name: a.name, to: a.phone, channel, body, providerId, byName })
-  } else if (a.email && configured.email) {
-    providerId = await sendEmail(compose('message', a.language, a.email, { church: churchName, subject: churchName, text }, undefined, { church: { name: churchName, logoUrl: church?.logo_url, email: church?.email } }))
-    channel = 'Email'
+  const m = await messagingOf(churchId)
+  const open = new Set(auto ? m.auto : m.channels.filter((c) => c.open).map((c) => c.id))
+  const options = [
+    { id: 'WhatsApp' as const, to: phoneOf(a.whatsapp || a.phone || ''), ready: configured.whatsapp },
+    { id: 'SMS' as const, to: phoneOf(a.phone || ''), ready: configured.sms },
+    { id: 'Email' as const, to: a.email, ready: configured.email },
+  ].filter((o) => o.to && o.ready)
+  if (options.length && !options.some((o) => open.has(o.id))) throw new Error('The channels this person can be reached on are switched off or not on your plan.')
+  let full: QuotaError | null = null
+  for (const o of options.filter((x) => open.has(x.id))) {
+    try {
+      if (o.id === 'Email') {
+        await reserveMessages(churchId, 'Email')
+        providerId = await sendEmail(compose('message', a.language, o.to, { church: churchName, subject: churchName, text }, undefined, { church: { name: churchName, logoUrl: church?.logo_url, email: church?.email } }))
+      } else {
+        const body = withChurchName(text, churchName)
+        providerId = await sendChat(o.id, o.to, body, { church: { id: churchId, name: church?.name, sms_sender: church?.sms_sender }, lang: a.language })
+        await logOutbound({ churchId, memberId: a.memberId, name: a.name, to: o.to, channel: o.id, body, providerId, byName })
+      }
+      channel = o.id
+      break
+    } catch (e) {
+      // Allowance used up on this channel: try the next one.
+      if (!(e instanceof QuotaError)) throw e
+      full = e
+    }
   }
+  if (!channel && full) throw full
   if (!channel) throw new Error('No WhatsApp, phone or email for this person.')
   await db().from('members').update({ last_followup_at: new Date().toISOString() }).eq('id', a.memberId)
   await db().from('communications').insert({ church_id: churchId, member_id: a.memberId, channel, summary: `Check-up after ${a.missed} missed Sundays: ${text.slice(0, 80)}`, by_name: byName })
@@ -156,7 +172,7 @@ export async function runFollowups() {
     try {
       for (const a of await absentees(c.id, c.followup_missed ?? 2)) {
         if (a.followedUpAt && Date.now() - new Date(a.followedUpAt).getTime() < 30 * day) continue
-        await sendFollowup(c.id, a, 'ZionDesk (automatic)', c.followup_message).then(() => sent++).catch((e) => console.error('[followup]', e))
+        await sendFollowup(c.id, a, 'ZionDesk (automatic)', c.followup_message, true).then(() => sent++).catch((e) => console.error('[followup]', e))
       }
     } catch (e) {
       console.error('[followups]', c.id, e)

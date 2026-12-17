@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, Check, Info, Languages, Mail, MessageCircle, MessageSquareText, PencilLine, RotateCcw, Send, Users } from 'lucide-react'
+import { CalendarClock, Check, Info, Languages, PencilLine, RotateCcw, Send, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { api, apiChurch } from '../lib/api'
+import { remainingOf } from '../lib/channels'
+import WhatsAppPreview from './WhatsAppPreview'
+import { smsSegments } from '../lib/smsUsage'
+import { ChannelIcon, ChannelSwitches } from './Channels'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Inbox, { useInboxUnread } from './Inbox'
 import { AskAI, audienceLabel, audienceMembers, AudiencePicker, fmtDate, Kpi, Modal, NoAccess, PageHead, Tabs, tEnum, today } from './kit'
@@ -21,12 +24,6 @@ type TemplateKey = (typeof TEMPLATE_KEYS)[number]
 const FIELDS = ['event', 'isoDate', 'isoTime', 'text', 'department', 'link'] as const
 type Field = (typeof FIELDS)[number]
 const needs = (raw: string): Field[] => FIELDS.filter((f) => raw.includes(`{${f === 'isoDate' ? 'date' : f === 'isoTime' ? 'time' : f}}`))
-
-const CH: { id: Channel; icon: typeof Mail }[] = [
-  { id: 'SMS', icon: MessageSquareText },
-  { id: 'WhatsApp', icon: MessageCircle },
-  { id: 'Email', icon: Mail },
-]
 
 const langName = (l: Lang) => LANGS.find((x) => x.code === l)?.native ?? l
 
@@ -114,12 +111,16 @@ export default function Messaging() {
 
 function Compose() {
   const { members, role, logCommunicationMany } = useMembers()
-  const { settings, campaigns, addCampaign, templates } = useWorkspace()
+  const { settings, campaigns, addCampaign, templates, channels } = useWorkspace()
   const { t, lang: uiLang } = useT()
   const location = useLocation()
   const navState = location.state as { draft?: string; template?: string; vars?: Record<string, string> } | null
   const startKey = (TEMPLATE_KEYS as readonly string[]).includes(navState?.template ?? '') ? (navState!.template as TemplateKey) : null
-  const [channel, setChannel] = useState<Channel>('SMS')
+  // Only channels on the plan and switched on can be picked; if the picked one closes, the next open one is used.
+  const open = channels.filter((c) => c.open)
+  const [picked, setChannel] = useState<Channel>('WhatsApp')
+  const channel: Channel = open.some((c) => c.id === picked) ? picked : (open[0]?.id ?? 'Email')
+  const state = channels.find((c) => c.id === channel)!
   // Department heads message their own departments only (the database and server enforce it too).
   const ownDepts = role === 'department' ? deptAccess().departments : undefined
   const [audience, setAudience] = useState<Audience>(ownDepts ? { type: 'department', value: ownDepts[0] ?? '' } : { type: 'all', value: '' })
@@ -135,17 +136,6 @@ function Compose() {
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
   const [editing, setEditing] = useState(false)
-  const [smsAllowance, setSmsAllowance] = useState<{ used: number; limit: number; remaining: number } | null>(null)
-  const [smsUsageError, setSmsUsageError] = useState('')
-  const churchId = apiChurch()
-  useEffect(() => {
-    let active = true
-    if (channel !== 'SMS' || !churchId) return
-    api<{ used: number; limit: number; remaining: number }>('/sms/usage')
-      .then(value => { if (active) { setSmsAllowance(value); setSmsUsageError('') } })
-      .catch(error => { if (active) { setSmsAllowance(null); setSmsUsageError(error instanceof Error ? error.message : 'SMS usage unavailable') } })
-    return () => { active = false }
-  }, [channel, churchId, campaigns])
 
   useEffect(() => {
     if (!toast) return
@@ -188,7 +178,18 @@ function Compose() {
   const rendered = render(textFor(viewLang))
   // SMS / WhatsApp come from the shared ZionDesk sender, so the church name leads every message.
   const shown = channel === 'Email' || !rendered ? rendered : withChurchName(rendered, settings.churchName)
-  const segments = Math.max(1, Math.ceil(shown.length / 160))
+  const segments = smsSegments(shown)
+  // What this send takes from the allowance (texts count every 160-character part, in each member's language).
+  const nameOf = (full: string) => full.split(' ')[0]
+  const units =
+    channel === 'SMS'
+      ? groups.reduce((n, [l, ms]) => {
+          const body = textFor(l)
+          return n + ms.reduce((k, m) => k + smsSegments(withChurchName(body.replace(/\{first_name\}/g, nameOf(m.fullName)).replace(/\{church\}/g, settings.churchName), settings.churchName)), 0)
+        }, 0)
+      : recipients.length
+  const left = remainingOf(state)
+  const tooMany = units > left
 
   const send = async () => {
     if (!tplKey && !custom.trim()) return setError(t('msg.errBody'))
@@ -198,6 +199,7 @@ function Compose() {
       const missing = groups.flatMap(([l]) => needs(textFor(l)))
       if (missing.length) return setError(t('msg.errFields'))
     }
+    if (tooMany) return setError(t('msg.ch.tooMany', { need: units, left }))
     if (later && !when) return setError(t('msg.errWhen'))
     setError('')
     const ok = await confirmAction(
@@ -245,8 +247,7 @@ function Compose() {
         <Kpi icon={<Send size={17} />} value={campaigns.length} label={t('msg.sent')} />
         <Kpi icon={<Users size={17} />} value={campaigns.reduce((s, c) => s + c.recipients, 0)} label={t('msg.reached')} />
       </PageHead>
-      {channel === 'SMS' && smsAllowance && <p role="status" className="d-hint-box">{t('msg.smsAllowance', { used: smsAllowance.used, limit: smsAllowance.limit, remaining: smsAllowance.remaining })}</p>}
-      {channel === 'SMS' && smsUsageError && <p role="alert" className="d-hint-box">{smsUsageError}</p>}
+      <ChannelSwitches />
 
       <p className="d-hint-box">
         <Info size={15} /> {t('msg.deliveryNote')}
@@ -259,9 +260,9 @@ function Compose() {
             <AskAI label={t('msg.writeAi')} prefill={t('msg.aiPrefill')} />
           </div>
           <div className="m-channels" role="radiogroup" aria-label={t('members.channel')}>
-            {CH.map((c) => (
+            {open.map((c) => (
               <button key={c.id} type="button" role="radio" aria-checked={channel === c.id} className={channel === c.id ? 'is-on' : ''} onClick={() => setChannel(c.id)}>
-                <c.icon size={16} /> {c.id}
+                <ChannelIcon id={c.id} /> {t(`msg.ch.name.${c.id}`)}
               </button>
             ))}
           </div>
@@ -370,15 +371,19 @@ function Compose() {
               <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
             </label>
           )}
+          {tooMany && !error && <p className="d-errors" role="status">{t('msg.ch.tooMany', { need: units, left })}</p>}
           {error && <p className="d-errors">{error}</p>}
           <div className="d-form-actions">
-            <button type="button" className="d-btn d-btn-ink" onClick={send}>
+            <button type="button" className="d-btn d-btn-ink" disabled={tooMany} onClick={send}>
               {later ? <CalendarClock size={15} /> : <Send size={15} />} {t(later ? 'msg.scheduleTo' : 'msg.sendTo', { count: recipients.length })}
             </button>
           </div>
         </section>
 
         <section className="m-preview-wrap">
+          {channel === 'WhatsApp' ? (
+            <WhatsAppPreview text={shown} lang={viewLang} name={sampleName} />
+          ) : (
           <div className={`m-phone ch-${channel.toLowerCase()}`}>
             <div className="m-phone-top">
               <b>{channel === 'Email' ? settings.email : 'ZionDesk'}</b>
@@ -392,6 +397,7 @@ function Compose() {
             </div>
             <small className="m-preview-note">{t('msg.previewFor', { name: sampleName })}</small>
           </div>
+          )}
         </section>
       </div>
 

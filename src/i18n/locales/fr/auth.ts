@@ -95,9 +95,12 @@ const auth: Dict['auth'] = {
     max: 'Tout + des flyers par notre équipe en 48 h',
   },
   login: {
-    badge: 'Ravi de vous revoir 👋',
-    title: 'Bon retour sur',
     sub: 'Reprenez là où votre ministère s’est arrêté.',
+    stageA: 'Votre dimanche,',
+    stageB: 'entre de bonnes mains.',
+    doors: 'Ouverture des portes',
+    checkedIn: 'personnes enregistrées',
+    newcomer: 'Nouveau venu',
   },
   reg: {
     step1: 'Créez votre compte',

@@ -2,7 +2,9 @@
 
 Apply `supabase/migrations/0012_sms_monthly_usage.sql` in the Supabase SQL editor before deploying this change. Migration 0011 supplies each church's optional SMS sender name. No production migration or deployment was performed by this task.
 
-Each church gets its own monthly allowance: Essentials 10, Plus 20, Max 30 SMS segments. Unknown plans use Essentials. Usage resets automatically with the UTC calendar month; unused allowance does not carry forward. Existing messages before activation are not backfilled.
+**Superseded by message channels (migration 0022 / supabase/UPDATE-7-run-this.sql):** every WhatsApp, SMS and email to members now goes through `reserve_messages`. Monthly: Essentials unlimited email + 30 WhatsApp (no SMS; churches paying for Essentials before the update keep 10 SMS); Plus unlimited email, 75 WhatsApp, 20 SMS segments; Max unlimited. Free trial: 5 of each in total. Churches switch channels on or off under Messaging. Limits live in src/lib/channels.ts and message_allowance(); `npm run test:messages` checks they match. The text below describes the original SMS-only allowance.
+
+Each church got its own monthly allowance: Essentials 10, Plus 20, Max 30 SMS segments. Unknown plans use Essentials. Usage resets automatically with the UTC calendar month; unused allowance does not carry forward. Existing messages before activation are not backfilled.
 
 Campaigns, inbox replies and attendance follow-ups all reserve segments before sending. Reservation is an atomic conditional update in PostgreSQL, accessible only to the service role. If the database reservation fails or the allowance is exhausted, the provider is not called. An accepted send attempt stays counted even if it subsequently fails, because provider failures can be ambiguous or chargeable. A sender-name fallback uses the original reservation. GSM-7 extended characters and Unicode affect segment counts. Twilio's final segmentation can differ when account encoding transformations are enabled.
 

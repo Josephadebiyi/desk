@@ -95,9 +95,12 @@ const auth: Dict['auth'] = {
     max: 'Alles + Flyer von unserem Designteam in 48 Std.',
   },
   login: {
-    badge: 'Schön, dich zu sehen 👋',
-    title: 'Willkommen zurück bei',
     sub: 'Mach genau da weiter, wo du aufgehört hast.',
+    stageA: 'Dein Sonntag,',
+    stageB: 'in guten Händen.',
+    doors: 'Türen öffnen',
+    checkedIn: 'Personen eingecheckt',
+    newcomer: 'Erstbesucher',
   },
   reg: {
     step1: 'Konto erstellen',

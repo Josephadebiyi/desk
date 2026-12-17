@@ -10,8 +10,8 @@ import type { ReactNode, PointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '../theme'
 
-/** Full ZionDesk wordmark: lime on dark, lime + purple on light. */
-export function Logo({ height = 36 }: { height?: number }) {
+/** Full ZionDesk wordmark: lime on dark, lime + purple on light. Pass `lime` when it sits on a dark band. */
+export function Logo({ height = 36, lime = false }: { height?: number; lime?: boolean }) {
   const { pathname } = useLocation()
   const { theme } = useTheme()
   return (
@@ -22,7 +22,7 @@ export function Logo({ height = 36 }: { height?: number }) {
       onClick={() => pathname === '/' && window.scrollTo({ top: 0, behavior: 'smooth' })}
     >
       <img
-        src={theme === 'dark' ? '/brand/logo-lime.webp' : '/brand/logo-color.webp'}
+        src={lime || theme === 'dark' ? '/brand/logo-lime.webp' : '/brand/logo-color.webp'}
         alt="ZionDesk"
         style={{ height, width: 'auto' }}
       />
