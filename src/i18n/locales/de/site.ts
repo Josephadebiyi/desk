@@ -96,8 +96,8 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Preise', h2: 'Einfache Preise für jede Gemeinde', sub: 'Teste jeden Tarif {days} Tage für {fee}. Tarif jederzeit wechseln.', perMonth: '/Monat', local: '≈ {amount}/Monat in deiner Währung', cta: 'Für {fee} testen',
-    essentials: { blurb: 'Komplette Gemeindeverwaltung', badge: '', f: 'Unbegrenzt Mitglieder|Sonntags-Check-in per QR-Code|7 KI-Flyer pro Monat|Mitglieder- & Teamverwaltung|Unbegrenzt E-Mails & 30 WhatsApp-Nachrichten pro Monat|Finanzen & Berichte|Veranstaltungen & Online-Meetings|Ellen, deine KI-Assistentin|Priorisierter Support' },
-    plus: { blurb: 'Alles, plus Design & Spenden', badge: 'Am beliebtesten', f: 'Alles aus Essentials|75 WhatsApp-Nachrichten & 20 SMS pro Monat|12 KI-Flyer pro Monat|Design-Studio – Flyer & Plakate|Online-Spenden|ZionDesk Payments oder eigene Bank|QR-Codes für Anmeldung, Spenden & Veranstaltungen|Spendenseite im eigenen Design|Automatische Nachfragen nach verpassten Sonntagen' },
+    essentials: { blurb: 'Komplette Gemeindeverwaltung', badge: '', f: 'Unbegrenzt Mitglieder|Sonntags-Check-in per QR-Code|7 KI-Flyer pro Monat|Mitglieder- & Teamverwaltung|Unbegrenzt E-Mails & 50 WhatsApp-Nachrichten pro Monat|Finanzen & Berichte|Veranstaltungen & Online-Meetings|Ellen, deine KI-Assistentin|Priorisierter Support' },
+    plus: { blurb: 'Alles, plus Design & Spenden', badge: 'Am beliebtesten', f: 'Alles aus Essentials|150 WhatsApp-Nachrichten & 20 SMS pro Monat|12 KI-Flyer pro Monat|Design-Studio – Flyer & Plakate|Online-Spenden|ZionDesk Payments oder eigene Bank|QR-Codes für Anmeldung, Spenden & Veranstaltungen|Spendenseite im eigenen Design|Automatische Nachfragen nach verpassten Sonntagen' },
     max: { blurb: 'Alle Funktionen + unser Designteam', badge: 'Alles inklusive', f: 'Alles aus Ministry Plus|Unbegrenzt E-Mail, WhatsApp & SMS|Unbegrenzt KI-Flyer|8 Designer-Flyer-Anfragen pro Monat (weitere 10 $)|Direkter Chat mit deinem Designer|Ellen sammelt Details & Inspiration|Fertige Flyer in 48 Stunden' },
   },
   faq: {

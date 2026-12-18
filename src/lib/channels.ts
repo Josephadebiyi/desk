@@ -10,8 +10,8 @@ export const MESSAGE_CHANNELS: MessageChannel[] = ['WhatsApp', 'Email', 'SMS']
 
 /** Messages per calendar month (UTC). `null` = unlimited, 0 = not on this plan. SMS counts segments. */
 export const MESSAGE_LIMIT: Record<PlanKey, Record<MessageChannel, number | null>> = {
-  essentials: { Email: null, WhatsApp: 30, SMS: 0 },
-  plus: { Email: null, WhatsApp: 75, SMS: 20 },
+  essentials: { Email: null, WhatsApp: 50, SMS: 0 },
+  plus: { Email: null, WhatsApp: 150, SMS: 20 },
   max: { Email: null, WhatsApp: null, SMS: null },
 }
 /** A free trial gets this many on each channel in total, whichever plan was picked. */

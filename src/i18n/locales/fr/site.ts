@@ -96,8 +96,8 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Tarifs', h2: 'Des tarifs simples pour chaque église', sub: 'Essayez n’importe quelle formule {days} jours pour {fee}. Changez de formule à tout moment.', perMonth: '/mois', local: '≈ {amount}/mois dans votre devise', cta: 'Essayer pour {fee}',
-    essentials: { blurb: 'Gestion complète de l’église', badge: '', f: 'Membres illimités|Pointage du dimanche par QR code|7 flyers IA par mois|Gestion des membres et des équipes|E-mails illimités et 30 messages WhatsApp par mois|Suivi financier et rapports|Événements et réunions en ligne|Ellen, votre assistante IA|Support prioritaire' },
-    plus: { blurb: 'Tout, plus design et dons', badge: 'Le plus populaire', f: 'Tout Essentials|75 messages WhatsApp et 20 SMS par mois|12 flyers IA par mois|Studio de design — flyers et affiches|Dons en ligne|ZionDesk Payments ou votre propre banque|QR codes pour inscriptions, dons et événements|Page de dons à vos couleurs|Suivi automatique après des dimanches manqués' },
+    essentials: { blurb: 'Gestion complète de l’église', badge: '', f: 'Membres illimités|Pointage du dimanche par QR code|7 flyers IA par mois|Gestion des membres et des équipes|E-mails illimités et 50 messages WhatsApp par mois|Suivi financier et rapports|Événements et réunions en ligne|Ellen, votre assistante IA|Support prioritaire' },
+    plus: { blurb: 'Tout, plus design et dons', badge: 'Le plus populaire', f: 'Tout Essentials|150 messages WhatsApp et 20 SMS par mois|12 flyers IA par mois|Studio de design — flyers et affiches|Dons en ligne|ZionDesk Payments ou votre propre banque|QR codes pour inscriptions, dons et événements|Page de dons à vos couleurs|Suivi automatique après des dimanches manqués' },
     max: { blurb: 'Toutes les fonctions + notre équipe design', badge: 'Tout inclus', f: 'Tout Ministry Plus|E-mails, WhatsApp et SMS illimités|Flyers IA illimités|8 demandes de flyer au graphiste par mois (10 $ la suivante)|Chat direct avec votre designer|Ellen recueille vos détails et votre inspiration|Flyers livrés sous 48 heures' },
   },
   faq: {

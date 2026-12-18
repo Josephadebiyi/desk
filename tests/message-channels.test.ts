@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 import { channelStates, MESSAGE_CHANNELS, messageLimit } from '../src/lib/channels'
 
-const sql = readFileSync(new URL('../supabase/UPDATE-7-run-this.sql', import.meta.url), 'utf8')
+const sql = ['UPDATE-7-run-this.sql', 'UPDATE-10-run-this.sql'].map((f) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8')).join('\n')
 const ids = { early: '00000000-0000-0000-0000-000000000001' }
 
 async function database() {
@@ -42,8 +42,8 @@ test('allowances, switches, trial and refunds', async () => {
   const basic = await church('essentials')
   assert.equal(await reserve(basic, 'SMS'), 'plan')
   assert.equal(await reserve(basic, 'Email', 5000), 'ok')
-  assert.equal(await reserve(basic, 'WhatsApp', 31), 'limit')
-  assert.equal(await reserve(basic, 'WhatsApp', 30), 'ok')
+  assert.equal(await reserve(basic, 'WhatsApp', 51), 'limit')
+  assert.equal(await reserve(basic, 'WhatsApp', 50), 'ok')
   assert.equal(await reserve(basic, 'WhatsApp'), 'limit')
   assert.equal(await reserve(basic, 'WhatsApp', 0), 'ok', 'a reply in an open chat is still allowed')
   await pg.query("select release_messages($1, 'WhatsApp', 1)", [basic])

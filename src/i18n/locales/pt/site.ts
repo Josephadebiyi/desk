@@ -96,8 +96,8 @@ const site: Dict['site'] = {
   },
   pricing: {
     kicker: 'Preços', h2: 'Preços simples para cada igreja', sub: 'Experimente qualquer plano durante {days} dias por {fee}. Mude de plano quando quiser.', perMonth: '/mês', local: '≈ {amount}/mês na sua moeda', cta: 'Experimentar por {fee}',
-    essentials: { blurb: 'Gestão completa da igreja', badge: '', f: 'Membros ilimitados|Check-in de domingo por QR|7 folhetos com IA por mês|Gestão de membros e equipas|E-mail ilimitado e 30 mensagens de WhatsApp por mês|Controlo financeiro e relatórios|Eventos e reuniões online|Ellen, a sua assistente de IA|Apoio prioritário' },
-    plus: { blurb: 'Tudo, mais design e ofertas', badge: 'Mais popular', f: 'Tudo do Essentials|75 mensagens de WhatsApp e 20 SMS por mês|12 folhetos com IA por mês|Estúdio de design — folhetos e cartazes|Ofertas e doações online|ZionDesk Payments ou o seu banco|Códigos QR para registo, ofertas e eventos|Página de ofertas com a sua marca|Acompanhamento automático após domingos em falta' },
+    essentials: { blurb: 'Gestão completa da igreja', badge: '', f: 'Membros ilimitados|Check-in de domingo por QR|7 folhetos com IA por mês|Gestão de membros e equipas|E-mail ilimitado e 50 mensagens de WhatsApp por mês|Controlo financeiro e relatórios|Eventos e reuniões online|Ellen, a sua assistente de IA|Apoio prioritário' },
+    plus: { blurb: 'Tudo, mais design e ofertas', badge: 'Mais popular', f: 'Tudo do Essentials|150 mensagens de WhatsApp e 20 SMS por mês|12 folhetos com IA por mês|Estúdio de design — folhetos e cartazes|Ofertas e doações online|ZionDesk Payments ou o seu banco|Códigos QR para registo, ofertas e eventos|Página de ofertas com a sua marca|Acompanhamento automático após domingos em falta' },
     max: { blurb: 'Todas as funções + a nossa equipa de design', badge: 'Tudo incluído', f: 'Tudo do Ministry Plus|E-mail, WhatsApp e SMS ilimitados|Folhetos com IA ilimitados|8 pedidos de flyer ao designer por mês (extras $10)|Chat direto com o seu designer|A Ellen recolhe detalhes e inspiração|Folhetos prontos em 48 horas' },
   },
   faq: {

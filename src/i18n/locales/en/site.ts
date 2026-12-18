@@ -95,8 +95,8 @@ export default {
   },
   pricing: {
     kicker: 'Pricing', h2: 'Simple pricing for every church', sub: 'Try any plan for {days} days for {fee}. Change plans anytime.', perMonth: '/month', local: '≈ {amount}/month in your currency', cta: 'Start trial for {fee}',
-    essentials: { blurb: 'Complete church management', badge: '', f: 'Unlimited members|Sunday QR check-ins & attendance|7 AI flyers per month|Member & ministry team management|Unlimited email & 30 WhatsApp messages a month|Financial tracking & reporting|Events & online meetings|Ellen, your AI assistant|Priority customer support' },
-    plus: { blurb: 'Everything, plus design & giving', badge: 'Most popular', f: 'Everything in Essentials|75 WhatsApp messages & 20 texts a month|12 AI flyers per month|Design Studio — flyers & posters|Online giving & donations|ZionDesk Payments or your own bank|QR codes for sign-up, giving & events|Branded church giving page|Automatic follow-ups after missed Sundays' },
+    essentials: { blurb: 'Complete church management', badge: '', f: 'Unlimited members|Sunday QR check-ins & attendance|7 AI flyers per month|Member & ministry team management|Unlimited email & 50 WhatsApp messages a month|Financial tracking & reporting|Events & online meetings|Ellen, your AI assistant|Priority customer support' },
+    plus: { blurb: 'Everything, plus design & giving', badge: 'Most popular', f: 'Everything in Essentials|150 WhatsApp messages & 20 texts a month|12 AI flyers per month|Design Studio — flyers & posters|Online giving & donations|ZionDesk Payments or your own bank|QR codes for sign-up, giving & events|Branded church giving page|Automatic follow-ups after missed Sundays' },
     max: { blurb: 'All features + our design team', badge: 'All features', f: 'Everything in Ministry Plus|Unlimited email, WhatsApp & texts|Unlimited AI flyers|8 designer flyer requests a month (extras $10)|Chat directly with your designer|Ellen gathers your event details & inspiration|Finished flyers delivered within 48 hours' },
   },
   faq: {
