@@ -12,6 +12,7 @@ export default {
     last: 'Keep at least one channel on',
     switch: 'Send by {channel}',
     tooMany: 'This message needs {need} and you have {left} left. Choose a smaller group or another channel.',
+    tooManyWa: "This message needs {need} and you have {left} left. Choose a smaller group, or connect your church’s own number under Branded WhatsApp for no limit.",
     name: { WhatsApp: 'WhatsApp', Email: 'Email', SMS: 'Text (SMS)' },
   },
   title: 'Messaging',

@@ -74,6 +74,15 @@ export const env = {
   waVerifyToken: v('WHATSAPP_VERIFY_TOKEN'), // any string; paste the same one in Meta → Webhooks
   waAppSecret: v('WHATSAPP_APP_SECRET'), // required to accept Meta webhook signatures
 
+  // Branded WhatsApp: churches connect their own number through Meta's Embedded Signup.
+  // Meta app (Tech Provider) → App settings → Basic gives the App ID and App secret; WhatsApp → Embedded Signup
+  // Builder (or Facebook Login for Business → Configurations) gives the Configuration ID.
+  metaAppId: v('META_APP_ID'),
+  metaAppSecret: v('META_APP_SECRET') || v('WHATSAPP_APP_SECRET'),
+  metaConfigId: v('META_ES_CONFIG_ID'),
+  // Encrypts each church's WhatsApp token in the database. Any long random string; keep it the same forever.
+  brandedWaKey: v('BRANDED_WHATSAPP_KEY'),
+
   // Google Meet: OAuth client (Google Cloud → Credentials). Can be the same client used for Google sign-in.
   googleClientId: v('GOOGLE_CLIENT_ID'),
   googleClientSecret: v('GOOGLE_CLIENT_SECRET'),
@@ -94,6 +103,8 @@ export const configured = {
   email: Boolean(env.resendKey),
   sms: Boolean(env.twilioSid && env.twilioToken && (env.twilioMessagingService || env.twilioSmsFrom)),
   whatsappCloud: Boolean(env.waToken && env.waPhoneId),
+  /** Churches can connect their own WhatsApp number (Branded WhatsApp). */
+  brandedWhatsapp: Boolean(env.metaAppId && env.metaAppSecret && env.metaConfigId && (env.brandedWaKey || env.supabaseServiceKey)),
   whatsapp: Boolean((env.waToken && env.waPhoneId) || (env.twilioSid && env.twilioToken && env.twilioWhatsappFrom)),
   /** An approved WhatsApp template is set: without it, broadcasts only reach people who messaged in the last 24 hours. */
   whatsappTemplate: Boolean(env.waToken && env.waPhoneId ? env.waTemplate : env.twilioWhatsappContentSid),

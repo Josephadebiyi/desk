@@ -1,0 +1,16 @@
+export default {
+  title: "WhatsApp à votre nom",
+  sub: "Envoyez vos messages WhatsApp depuis le numéro et le nom de votre église, sans limite ZionDesk. Meta facture les messages directement à votre église.",
+  steps: "Environ 5 minutes : connectez-vous avec Facebook, choisissez ou créez l’entreprise de votre église, ajoutez le numéro et le code que WhatsApp vous envoie, puis une carte pour les frais Meta.",
+  soon: "Bientôt disponible. ZionDesk finalise son approbation avec Meta.",
+  connect: "Connecter WhatsApp",
+  connecting: "Connexion…",
+  ready: "Les messages partent de ce numéro, sans limite ZionDesk.",
+  pending: "Meta examine votre modèle de message (quelques minutes, parfois quelques heures). Les réponses dans les conversations ouvertes utilisent déjà ce numéro ; les autres messages partent comme d’habitude jusqu’à l’approbation.",
+  rejected: "Meta n’a pas approuvé le modèle de message. Contactez le support ZionDesk et nous réglerons cela.",
+  disconnect: "Déconnecter",
+  confirmDisconnect: "Déconnecter le numéro WhatsApp de votre église ? Les messages repartiront depuis le numéro de ZionDesk, avec la limite de votre formule.",
+  cancelled: "WhatsApp n’a pas été connecté. Vous pouvez réessayer à tout moment.",
+  noNumber: "Meta n’a envoyé aucun numéro. Terminez toutes les étapes de la fenêtre, y compris le numéro et le code.",
+  sdkError: "Impossible d’ouvrir la fenêtre de Meta. Autorisez les fenêtres pop-up pour ce site et réessayez.",
+}

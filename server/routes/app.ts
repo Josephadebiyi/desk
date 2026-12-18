@@ -11,6 +11,7 @@
  */
 import { Router } from 'express'
 import { asEmailLang } from '../../src/emails/strings'
+import { connectBranded, disconnectBranded, statusOf as brandedStatus } from '../brandedWhatsApp'
 import { db, HttpError, requireCaller, route } from '../db'
 import { configured, env } from '../env'
 import { churchBrand, compose, sendEmail, sendEmails } from '../mail'
@@ -43,6 +44,25 @@ appRoutes.post(
     const { error } = await db().from('churches').update({ message_channels: switches }).eq('id', churchId)
     if (error) throw new HttpError(503, 'Could not save this. Please try again.')
     res.json(await messagingOf(churchId))
+  }),
+)
+
+/* Branded WhatsApp: the church's own WhatsApp number (Meta Embedded Signup). */
+appRoutes.get('/whatsapp/branded', requireCaller(), route(async (req, res) => { res.json(await brandedStatus(req.caller!.churchId)) }))
+appRoutes.post(
+  '/whatsapp/branded',
+  requireCaller(['admin']),
+  route(async (req, res) => {
+    const b = req.body ?? {}
+    res.json(await connectBranded(req.caller!.churchId, req.caller!.userId, { code: String(b.code ?? ''), wabaId: String(b.wabaId ?? ''), phoneNumberId: String(b.phoneNumberId ?? '') }))
+  }),
+)
+appRoutes.delete(
+  '/whatsapp/branded',
+  requireCaller(['admin']),
+  route(async (req, res) => {
+    await disconnectBranded(req.caller!.churchId)
+    res.json(await brandedStatus(req.caller!.churchId))
   }),
 )
 

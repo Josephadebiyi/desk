@@ -1,0 +1,16 @@
+export default {
+  title: "WhatsApp mit eigener Marke",
+  sub: "Sende WhatsApp-Nachrichten von der eigenen Nummer und mit dem Namen deiner Gemeinde – ohne ZionDesk-Limit. Meta berechnet die Nachrichten direkt deiner Gemeinde.",
+  steps: "Dauert etwa 5 Minuten: mit Facebook anmelden, das Unternehmen deiner Gemeinde wählen oder anlegen, die Nummer und den Code von WhatsApp eingeben, dann eine Karte für die Meta-Gebühren hinterlegen.",
+  soon: "Bald verfügbar. ZionDesk schließt gerade die Freigabe mit Meta ab.",
+  connect: "WhatsApp verbinden",
+  connecting: "Wird verbunden…",
+  ready: "Nachrichten gehen von dieser Nummer raus, ohne ZionDesk-Limit.",
+  pending: "Meta prüft deine Nachrichtenvorlage (meist Minuten, manchmal einige Stunden). Antworten in offenen Chats nutzen schon diese Nummer; andere Nachrichten gehen bis zur Freigabe wie gewohnt raus.",
+  rejected: "Meta hat die Nachrichtenvorlage nicht freigegeben. Kontaktiere den ZionDesk-Support, wir klären das.",
+  disconnect: "Trennen",
+  confirmDisconnect: "WhatsApp-Nummer deiner Gemeinde trennen? Nachrichten gehen dann wieder von der ZionDesk-Nummer raus, mit dem Limit deines Tarifs.",
+  cancelled: "WhatsApp wurde nicht verbunden. Du kannst es jederzeit erneut versuchen.",
+  noNumber: "Meta hat keine Nummer übermittelt. Bitte schließe alle Schritte im Fenster ab, auch Nummer und Code.",
+  sdkError: "Das Meta-Fenster konnte nicht geöffnet werden. Erlaube Pop-ups für diese Seite und versuche es erneut.",
+}

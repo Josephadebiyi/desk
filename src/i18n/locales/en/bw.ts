@@ -1,0 +1,16 @@
+export default {
+  title: "Branded WhatsApp",
+  sub: "Send WhatsApp messages from your church’s own number and name, with no ZionDesk limit. Meta charges your church directly for the messages.",
+  steps: "Takes about 5 minutes: log in with Facebook, choose or create your church’s business, add the number and the code WhatsApp texts you, then add a card for Meta’s charges.",
+  soon: "Coming soon. ZionDesk is finishing its approval with Meta.",
+  connect: "Connect WhatsApp",
+  connecting: "Connecting…",
+  ready: "Messages go out from this number, with no ZionDesk limit.",
+  pending: "Meta is reviewing your message template (usually minutes, sometimes a few hours). Replies in open chats already use this number; other messages go out the usual way until it’s approved.",
+  rejected: "Meta didn’t approve the message template. Contact ZionDesk support and we’ll sort it out.",
+  disconnect: "Disconnect",
+  confirmDisconnect: "Disconnect your church’s WhatsApp number? Messages will go out from ZionDesk’s number again, with your plan’s limit.",
+  cancelled: "WhatsApp wasn’t connected. You can try again anytime.",
+  noNumber: "Meta didn’t send a phone number. Please finish every step in the window, including the number and code.",
+  sdkError: "Couldn’t open Meta’s window. Allow pop-ups for this site and try again.",
+}

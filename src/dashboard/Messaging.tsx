@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { remainingOf } from '../lib/channels'
 import WhatsAppPreview from './WhatsAppPreview'
 import { smsSegments } from '../lib/smsUsage'
+import { BrandedWhatsApp } from './BrandedWhatsApp'
 import { ChannelIcon, ChannelSwitches } from './Channels'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import Inbox, { useInboxUnread } from './Inbox'
@@ -199,7 +200,7 @@ function Compose() {
       const missing = groups.flatMap(([l]) => needs(textFor(l)))
       if (missing.length) return setError(t('msg.errFields'))
     }
-    if (tooMany) return setError(t('msg.ch.tooMany', { need: units, left }))
+    if (tooMany) return setError(t(channel === 'WhatsApp' ? 'msg.ch.tooManyWa' : 'msg.ch.tooMany', { need: units, left }))
     if (later && !when) return setError(t('msg.errWhen'))
     setError('')
     const ok = await confirmAction(
@@ -248,6 +249,7 @@ function Compose() {
         <Kpi icon={<Users size={17} />} value={campaigns.reduce((s, c) => s + c.recipients, 0)} label={t('msg.reached')} />
       </PageHead>
       <ChannelSwitches />
+      <BrandedWhatsApp />
 
       <p className="d-hint-box">
         <Info size={15} /> {t('msg.deliveryNote')}
@@ -371,7 +373,7 @@ function Compose() {
               <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
             </label>
           )}
-          {tooMany && !error && <p className="d-errors" role="status">{t('msg.ch.tooMany', { need: units, left })}</p>}
+          {tooMany && !error && <p className="d-errors" role="status">{t(channel === 'WhatsApp' ? 'msg.ch.tooManyWa' : 'msg.ch.tooMany', { need: units, left })}</p>}
           {error && <p className="d-errors">{error}</p>}
           <div className="d-form-actions">
             <button type="button" className="d-btn d-btn-ink" disabled={tooMany} onClick={send}>

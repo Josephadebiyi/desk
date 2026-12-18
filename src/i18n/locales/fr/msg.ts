@@ -13,6 +13,7 @@ const msg: Dict['msg'] = {
     last: 'Gardez au moins un canal activé',
     switch: 'Envoyer par {channel}',
     tooMany: 'Ce message en demande {need} et il vous en reste {left}. Choisissez un groupe plus petit ou un autre canal.',
+    tooManyWa: "Ce message en nécessite {need} et il vous en reste {left}. Choisissez un groupe plus petit, ou connectez le numéro de votre église dans WhatsApp à votre nom pour envoyer sans limite.",
     name: { WhatsApp: 'WhatsApp', Email: 'E-mail', SMS: 'SMS' },
   },
   title: 'Messages',

@@ -46,11 +46,13 @@ export async function sendWhatsApp(to: string, text: string, lang = 'en', opts: 
   return post({ messaging_product: 'whatsapp', to: number, type: 'text', text: { body: text.slice(0, 4096), preview_url: true } })
 }
 
-/** X-Hub-Signature-256 check for webhooks (only when WHATSAPP_APP_SECRET is set). */
+/** X-Hub-Signature-256 check for webhooks (WHATSAPP_APP_SECRET or META_APP_SECRET). */
 export function validSignature(raw: Buffer, header: string | undefined) {
-  if (!env.waAppSecret) return false
   if (!header?.startsWith('sha256=')) return false
-  const want = Buffer.from(createHmac('sha256', env.waAppSecret).update(raw).digest('hex'))
   const got = Buffer.from(header.slice(7))
-  return want.length === got.length && timingSafeEqual(want, got)
+  // ZionDesk's own WhatsApp app and the Branded WhatsApp (Tech Provider) app may be different Meta apps.
+  return [...new Set([env.waAppSecret, env.metaAppSecret].filter(Boolean))].some((secret) => {
+    const want = Buffer.from(createHmac('sha256', secret).update(raw).digest('hex'))
+    return want.length === got.length && timingSafeEqual(want, got)
+  })
 }

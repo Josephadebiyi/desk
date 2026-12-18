@@ -5,6 +5,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { withChurchName } from '../src/emails/sender'
+import { brandedOf } from './brandedWhatsApp'
 import { db, HttpError } from './db'
 import { configured, env } from './env'
 import { sendChat } from './messaging'
@@ -66,11 +67,11 @@ async function memberFor(churchId: string, phone: string) {
 }
 
 /** A message from a member (Twilio or Meta webhook). */
-export async function recordInbound(p: { from: string; channel: InboxChannel; body: string; profileName?: string; providerId?: string }) {
+export async function recordInbound(p: { from: string; channel: InboxChannel; body: string; profileName?: string; providerId?: string; churchId?: string | null }) {
   const phone = normPhone(p.from)
   const body = p.body.trim().slice(0, 4000)
   if (!phone || !body) return
-  const churchId = await churchForInbound(phone)
+  const churchId = p.churchId ?? (await churchForInbound(phone))
   if (!churchId) return console.warn('[inbox] no church for an incoming message')
   const member = await memberFor(churchId, phone)
   const conv = await conversationFor(churchId, phone, p.channel, member?.id ?? null, member?.full_name ?? p.profileName ?? '')
@@ -94,7 +95,7 @@ export async function sendReply(conversationId: string, churchId: string, body: 
   const open = conv.last_inbound_at && Date.now() - new Date(conv.last_inbound_at).getTime() < 23.5 * 3600e3
   const channel = conv.channel as InboxChannel
   if (channel === 'SMS' && !configured.sms) throw new HttpError(503, 'SMS is not set up on the server yet.')
-  if (channel === 'WhatsApp' && !configured.whatsapp) throw new HttpError(503, 'WhatsApp is not set up on the server yet.')
+  if (channel === 'WhatsApp' && !configured.whatsapp && !(await brandedOf(churchId))) throw new HttpError(503, 'WhatsApp is not set up on the server yet.')
   const providerId = await sendChat(channel, conv.phone, text, {
     church: { id: churchId, name: church?.name, sms_sender: church?.sms_sender },
     lang: member?.language ?? church?.default_language ?? 'en',

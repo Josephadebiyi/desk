@@ -11,6 +11,7 @@ import { asEmailLang, type EmailLang } from '../src/emails/strings'
 import { db, HttpError } from './db'
 import { configured, env } from './env'
 import { compose, sendEmails } from './mail'
+import { brandedOf, sendBranded } from './brandedWhatsApp'
 import { sendWhatsApp, WhatsAppError } from './whatsapp'
 import { withChurchName } from '../src/emails/sender'
 import { logOutbound } from './inbox'
@@ -118,6 +119,17 @@ export async function sendChat(
   opts: { church: { id: string; name?: string | null; sms_sender?: string | null }; lang?: string; freeform?: boolean },
 ): Promise<string | undefined> {
   if (!/^\+\d{8,15}$/.test(to)) throw new Error(TWILIO_ERRORS['21211'])
+  // Branded WhatsApp: the church's own number, billed to the church by Meta — not counted against ZionDesk's
+  // allowance (the switch and the plan status still apply). Falls through to ZionDesk's number while the church's
+  // template is waiting for Meta's approval.
+  if (channel === 'WhatsApp') {
+    const own = await brandedOf(opts.church.id)
+    if (own) {
+      await reserveMessages(opts.church.id, channel, 0)
+      const id = await sendBranded(own, to, body, opts.lang, { freeform: opts.freeform })
+      if (id !== null) return id
+    }
+  }
   const units = channel === 'SMS' ? smsSegments(body) : opts.freeform ? 0 : 1
   await reserveMessages(opts.church.id, channel, units)
   try {

@@ -34,6 +34,8 @@ test('provider requests, errors and 1000 concurrent simulated SMS sends', async 
   let fail = false
   Object.assign(env, { twilioSid: 'AC-test', twilioToken: 'fake', twilioMessagingService: 'MG-test', twilioSmsFrom: '+15550000001', twilioWhatsappFrom: '+15550000002', twilioWhatsappContentSid: 'HX-test', apiUrl: 'https://api.example', waToken: 'fake', waPhoneId: 'test', waTemplate: 'church_message' })
   globalThis.fetch = (async (url, init) => {
+    // Database lookups (e.g. "has this church connected its own WhatsApp number?") answer "none" and aren't sends.
+    if (String(url).includes('example.supabase.co')) return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })
     const isMeta = String(url).includes('graph.facebook.com')
     requests.push({ url: String(url), body: isMeta ? JSON.parse(String(init?.body)) : new URLSearchParams(String(init?.body)) })
     if (fail) return new Response(JSON.stringify({ code: 21408, message: 'disabled' }), { status: 400 })

@@ -9,6 +9,7 @@ import { db } from '../db'
 import { env } from '../env'
 import { validSignature } from '../whatsapp'
 import { recordInbound } from '../inbox'
+import { churchForPhoneNumberId } from '../brandedWhatsApp'
 
 export const whatsappRoutes = Router()
 
@@ -29,14 +30,15 @@ whatsappRoutes.post('/webhook', express.raw({ type: '*/*', limit: '1mb' }), asyn
   res.sendStatus(200) // answer fast; Meta retries slow webhooks
   try {
     const body = JSON.parse(raw.toString('utf8')) as {
-      entry?: { changes?: { value?: { statuses?: Status[]; messages?: { from: string; id: string; type: string; text?: { body: string }; button?: { text: string } }[]; contacts?: { profile?: { name?: string } }[] } }[] }[]
+      entry?: { changes?: { value?: { metadata?: { phone_number_id?: string }; statuses?: Status[]; messages?: { from: string; id: string; type: string; text?: { body: string }; button?: { text: string } }[]; contacts?: { profile?: { name?: string } }[] } }[] }[]
     }
     for (const entry of body.entry ?? [])
       for (const change of entry.changes ?? []) {
-        // Replies from members → the church's inbox.
+        // Replies from members → the church's inbox. A church's own number (Branded WhatsApp) says which church it is.
+        const churchId = change.value?.messages?.length ? await churchForPhoneNumberId(change.value.metadata?.phone_number_id).catch(() => null) : null
         for (const m of change.value?.messages ?? []) {
           const text = m.text?.body ?? m.button?.text ?? (m.type !== 'text' ? `[${m.type}]` : '')
-          await recordInbound({ from: m.from, channel: 'WhatsApp', body: text, profileName: change.value?.contacts?.[0]?.profile?.name, providerId: m.id })
+          await recordInbound({ from: m.from, channel: 'WhatsApp', body: text, profileName: change.value?.contacts?.[0]?.profile?.name, providerId: m.id, churchId })
         }
         for (const s of change.value?.statuses ?? []) {
           const status = s.status === 'failed' ? 'failed' : s.status

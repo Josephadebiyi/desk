@@ -30,6 +30,7 @@ import studio from './studio'
 import dl from './dl'
 import setup from './setup'
 import trialGate from './trialGate'
+import bw from './bw'
 
-const dict: Dict = { common, lang, enums, dash, kit, members, links, pub, settings, ai, tpl, site, emailPreview, flyer, ov, giving, msg, events, design, reports, help, auth, legal, att, cf, br, conn, studio, dl, setup, trialGate }
+const dict: Dict = { common, lang, enums, dash, kit, members, links, pub, settings, ai, tpl, site, emailPreview, flyer, ov, giving, msg, events, design, reports, help, auth, legal, att, cf, br, conn, studio, dl, setup, trialGate, bw }
 export default dict

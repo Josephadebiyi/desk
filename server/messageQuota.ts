@@ -3,6 +3,7 @@
  * migration 0022), so the plan, the church's on/off switches and the allowance hold for every message:
  * campaigns, birthdays, follow-ups, replies and scheduled sends.
  */
+import { brandedOf } from './brandedWhatsApp'
 import { db, HttpError } from './db'
 import { autoChannels, channelStates, remainingOf, type ChannelState, type ChannelSwitches, type MessageChannel } from '../src/lib/channels'
 
@@ -33,6 +34,8 @@ export interface Messaging {
   channels: ChannelState[]
   /** Channels Ellen uses by herself, already narrowed to those that are open. */
   auto: MessageChannel[]
+  /** Branded WhatsApp: the church's own number (unlimited WhatsApp, billed by Meta). */
+  branded: { phone: string; name: string; ready: boolean } | null
 }
 
 export async function messagingOf(churchId: string): Promise<Messaging> {
@@ -52,8 +55,12 @@ export async function messagingOf(churchId: string): Promise<Messaging> {
     used: Object.fromEntries((usage.data ?? []).map((u) => [u.channel, u.used])),
     extra: Object.fromEntries((extra.data ?? []).map((x) => [x.channel, x.monthly])),
   })
+  // Own WhatsApp number connected: no ZionDesk limit on WhatsApp (Meta bills the church). Once its template is approved.
+  const own = await brandedOf(churchId).catch(() => null)
+  const branded = own ? { phone: own.displayPhone, name: own.verifiedName, ready: own.templateStatus === 'APPROVED' } : null
+  if (branded?.ready) for (const c of channels) if (c.id === 'WhatsApp' && c.included) c.limit = null
   const auto = autoChannels(church.plan, church.plan_status).filter((id) => channels.some((c) => c.id === id && c.open))
-  return { trial, channels, auto }
+  return { trial, channels, auto, branded }
 }
 
 /** Refuses a whole send up front when it can't all go out, so nobody gets half a campaign. */
