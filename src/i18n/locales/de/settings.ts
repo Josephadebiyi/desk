@@ -121,7 +121,7 @@ const settings: Dict['settings'] = {
     portal: "Zahlungen & Rechnungen verwalten",
     status: {
       expired: "Tarif beendet – wähle einen Tarif, um weiterzumachen",
-      trial: 'Kostenlose Testphase',
+      trial: 'Testphase',
       active: 'Aktives Abo',
       past_due: 'Zahlung überfällig',
       cancelled: 'Abo gekündigt',

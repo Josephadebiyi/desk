@@ -8,11 +8,11 @@ const dash: Dict['dash'] = {
     fix: "Resolver pago",
     choose: "Elegir un plan",
     expiredTitle: "Tu plan ha terminado",
-    expiredText: "Tu prueba gratuita o suscripción ha terminado. Todos los datos de tu iglesia están a salvo: elige un plan para seguir donde lo dejaste.",
+    expiredText: 'Tu prueba o suscripción ha terminado. Todos los datos de tu iglesia están a salvo: elige un plan para seguir donde lo dejaste.',
     askAdmin: "Pide al Administrador de tu iglesia que elija un plan.",
     export: "Descargar tus datos",
   },
-  trial: { tag: 'Prueba', left_one: 'Queda {count} día', left_other: 'Quedan {count} días', rest: 'de tu prueba gratuita · Funciones Essentials activas', finish: 'Completar registro', hide: 'Ocultar' },
+  trial: { tag: 'Prueba', left_one: 'Queda {count} día', left_other: 'Quedan {count} días', rest: 'de prueba · todas las funciones de tu plan están activas', finish: 'Completar registro', hide: 'Ocultar' },
   viewingAs: 'Viendo como',
   viewingAsHint: 'Comprueba lo que ve cada rol del equipo',
   notif: {

@@ -1300,3 +1300,25 @@ form .st-dept { padding-left: 0; grid-column: 1 / -1; }
 .wa-input em { flex: 1; font-style: normal; font-size: 15px; color: #667781; }
 .wa-input i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #1daa61; color: #fff; }
 @media (max-width: 620px) { .wa-screen { aspect-ratio: auto; height: 560px; } }
+
+/* Paid trial: choose a plan, pay 1 */
+.trial-gate { max-width: 620px; margin: 40px auto; padding: 36px 32px; display: grid; gap: 14px; }
+.trial-gate h1 { font-family: var(--grotesk); font-size: 28px; margin: 0; letter-spacing: -0.01em; }
+.trial-gate-sub { margin: 0; color: var(--muted); line-height: 1.55; }
+.trial-plans { display: grid; gap: 10px; margin-top: 6px; }
+.trial-plan { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--d-line, rgba(18, 12, 43, 0.12)); background: var(--d-panel); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.trial-plan:hover { border-color: color-mix(in srgb, var(--purple) 45%, transparent); }
+.trial-plan:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.trial-plan.is-on { border-color: var(--purple); background: color-mix(in srgb, var(--purple) 7%, var(--d-panel)); }
+.trial-plan-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0.5; display: grid; place-items: center; }
+.trial-plan.is-on .trial-plan-dot { opacity: 1; background: var(--purple); border-color: var(--purple); color: #fff; }
+.trial-plan > span:last-child { color: var(--muted); font-size: 14px; }
+.trial-gate-go { justify-self: start; margin-top: 4px; }
+.trial-gate-note { color: var(--muted); line-height: 1.5; }
+.trial-gate-error { margin: 0; color: #d92d20; }
+@media (max-width: 560px) {
+  .trial-gate { padding: 26px 18px; margin: 16px auto; }
+  .trial-plan { grid-template-columns: 22px 1fr; }
+  .trial-plan > span:last-child { grid-column: 2; }
+  .trial-gate-go { justify-self: stretch; }
+}

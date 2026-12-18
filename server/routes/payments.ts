@@ -22,9 +22,9 @@ import { db, HttpError, requireCaller, route } from '../db'
 import { configured, env } from '../env'
 import { cancelSubscription, createCheckout, createSubaccount, ensurePaymentPlan, listBanks, listSubscriptions, resolveAccount, verifyByReference, verifyTransaction, type VerifiedTx, activateSubscription } from '../flutterwave'
 import { churchBrand, compose, sendEmail } from '../mail'
-import { AFRICAN_CURRENCIES, billingCurrency, chargeCurrency, PAYSTACK_CURRENCIES, PLAN_PRICES, planPrice, type BillingCurrency, type FlwCurrency } from '../../src/lib/currency'
+import { AFRICAN_CURRENCIES, billingCurrency, billingCurrencyForRegion, chargeCurrency, isAfricanRegion, isFlwCurrency, isStripeCurrency, PAYSTACK_CURRENCIES, PLAN_PRICES, TRIAL_FEE, type BillingCurrency, type FlwCurrency, type StripeCurrency } from '../../src/lib/currency'
 import * as paystack from '../paystack'
-import { customerFor, fromStripeAmount, TAX_CODE_DIGITAL_SERVICE, integrationId, periodEnd, planFromPrice, planPriceId, promoCoupon, stripe, toStripeAmount, type Stripe } from '../stripe'
+import { customerFor, fromStripeAmount, TAX_CODE_DIGITAL_SERVICE, TAX_CODE_SAAS, integrationId, periodEnd, planFromPrice, planPriceId, promoCoupon, stripe, toStripeAmount, type Stripe } from '../stripe'
 import type { PlanKey } from '../../src/lib/plans'
 import { sendBillingEmail } from '../lifecycle'
 import { notifyDesigners } from './design'
@@ -92,7 +92,8 @@ paymentRoutes.post(
 /* ───────── completing a payment (redirect + webhook share this) ───────── */
 
 /** Flutterwave monthly payment plan for a plan in a currency (created on demand, e.g. "ZionDesk Essentials NGN"). */
-async function flwPlanId(plan: PlanKey, currency: FlwCurrency) {
+async function flwPlanId(plan: PlanKey, cur: BillingCurrency | FlwCurrency) {
+  const currency = (isFlwCurrency(cur) && cur in PLAN_PRICES ? cur : 'USD') as FlwCurrency
   const amount = PLAN_PRICES[currency as BillingCurrency][plan]
   return ensurePaymentPlan(`ZionDesk ${PLAN_NAME[plan]}${currency === 'USD' ? '' : ` ${currency}`}`, amount, currency)
 }
@@ -189,6 +190,15 @@ async function fulfil(p: any, churchBilling: Record<string, unknown>, stopOldSub
     await db().from('design_requests').update({ status: 'Submitted', due_at: new Date(Date.now() + 48 * 3600e3).toISOString() }).eq('id', p.design_request_id).eq('status', 'Awaiting payment')
     await db().from('design_request_messages').insert({ request_id: p.design_request_id, church_id: p.church_id, sender: 'system', text: '__received__' })
     await notifyDesigners(p.design_request_id, '', { name: p.name, email: p.email })
+  } else if (p.kind === 'trial') {
+    // Paid trial: 7 days of the chosen plan. Stripe moves the church onto the plan itself when it ends;
+    // Flutterwave churches choose to subscribe before it ends (the 3-day reminder asks them).
+    const { flw_subscription_email: _flw, ...keep } = churchBilling
+    const ends = new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString()
+    await db()
+      .from('churches')
+      .update({ plan: p.plan, plan_status: 'trial', trial_ends_at: ends, trial_paid_at: new Date().toISOString(), plan_renews_at: ends, ...keep })
+      .eq('id', p.church_id)
   } else {
     await db()
       .from('churches')
@@ -221,6 +231,7 @@ paymentRoutes.get(
         console.error('[payment return]', e)
       }
     }
+    if (p?.kind === 'trial') return res.redirect(`${env.siteUrl}/dashboard?trial=${ok ? 'started' : 'failed'}`)
     if (p?.kind === 'subscription') return res.redirect(`${env.siteUrl}/dashboard/settings?tab=plan&billing=${ok ? 'success' : 'failed'}`)
     if (p?.kind === 'design_request') {
       const { data: d } = await db().from('online_payments').select('design_request_id').eq('tx_ref', txRef).maybeSingle()
@@ -263,6 +274,32 @@ async function stopStripeAndPaystack(churchId: string) {
 /** Paystack monthly plan for a plan in a currency (created on demand, e.g. "ZionDesk Ministry Plus NGN"). */
 const psPlanCode = (plan: PlanKey, currency: paystack.PsCurrency) => paystack.ensurePlan(`ZionDesk ${PLAN_NAME[plan]} ${currency}`, PLAN_PRICES[currency][plan], currency)
 
+const TRIAL_DAYS = 7
+
+/** The visitor's country from the edge (Cloudflare / Vercel headers), else what the browser sent. */
+function countryOf(req: Request): string {
+  const h = String(req.header('cf-ipcountry') ?? req.header('x-vercel-ip-country') ?? req.header('x-country-code') ?? '').toUpperCase()
+  if (/^[A-Z]{2}$/.test(h) && h !== 'XX' && h !== 'T1') return h
+  const b = String((req.body as { country?: unknown } | undefined)?.country ?? '').toUpperCase()
+  return /^[A-Z]{2}$/.test(b) ? b : ''
+}
+
+type BillingChurch = { id: string; currency?: string | null; billing_currency?: string | null; billing_country?: string | null; stripe_subscription_id?: string | null; paystack_customer_code?: string | null; flw_subscription_email?: string | null }
+/**
+ * The currency a church pays ZionDesk in, fixed by location the first time it pays (no switching):
+ * AUD, CAD, GBP, EUR, or USD for everyone else (all of Africa). Churches that already had a subscription before this
+ * keep their old currency, so it keeps renewing.
+ */
+async function billingFor(church: BillingChurch, req: Request): Promise<{ currency: BillingCurrency; african: boolean }> {
+  if (church.billing_currency) return { currency: billingCurrency(church.billing_currency), african: isAfricanRegion(church.billing_country) }
+  const legacy = church.stripe_subscription_id || church.paystack_customer_code || church.flw_subscription_email
+  if (legacy) return { currency: billingCurrency(church.currency), african: AFRICAN_CURRENCIES.includes(billingCurrency(church.currency)) }
+  const country = countryOf(req)
+  const currency = billingCurrencyForRegion(country)
+  await db().from('churches').update({ billing_currency: currency, billing_country: country || null }).eq('id', church.id)
+  return { currency, african: isAfricanRegion(country) }
+}
+
 /**
  * Who bills this church:
  * - African currencies (NGN, GHS, KES, ZAR, UGX, TZS, RWF, XOF, XAF, ZMW) → Flutterwave, in that currency
@@ -270,10 +307,16 @@ const psPlanCode = (plan: PlanKey, currency: paystack.PsCurrency) => paystack.en
  * - EUR / GBP / USD (and everyone else, in USD) → Stripe;
  * - missing providers fall back to whichever is configured.
  */
-type Route = { provider: 'flutterwave'; currency: BillingCurrency } | { provider: 'paystack'; currency: paystack.PsCurrency } | { provider: 'stripe'; currency: 'USD' | 'EUR' | 'GBP' }
-export function providerFor(churchCurrency: unknown): Route {
+type Route = { provider: 'flutterwave'; currency: BillingCurrency } | { provider: 'paystack'; currency: paystack.PsCurrency } | { provider: 'stripe'; currency: StripeCurrency }
+export function providerFor(churchCurrency: unknown, african = false): Route {
   const cur = billingCurrency(churchCurrency)
-  const stripeCur = cur === 'EUR' || cur === 'GBP' ? cur : 'USD'
+  if (isStripeCurrency(cur)) {
+    // Billed by location (USD, EUR, GBP, CAD, AUD). African churches pay in USD, through Flutterwave when it's set up.
+    if (african && configured.flutterwave) return { provider: 'flutterwave', currency: 'USD' }
+    if (configured.stripe) return { provider: 'stripe', currency: cur }
+    return { provider: 'flutterwave', currency: cur === 'CAD' || cur === 'AUD' ? 'USD' : cur }
+  }
+  const stripeCur = 'USD' as const
   if (AFRICAN_CURRENCIES.includes(cur)) {
     if (configured.flutterwave) return { provider: 'flutterwave', currency: cur }
     if (PAYSTACK_CURRENCIES.includes(cur) && paystack.canCharge(cur)) return { provider: 'paystack', currency: cur }
@@ -468,19 +511,29 @@ async function stopOtherBilling(churchId: string, customer: string, keepSubscrip
 }
 
 /** Hosted Stripe Checkout for a plan (mode: subscription) or a one-off extra (mode: payment). */
-export async function stripeCheckout(i: { churchId: string; kind: 'subscription' | 'design_request'; currency: BillingCurrency; email: string; name: string; plan?: PlanKey; amount: number; promo?: Promo | null; designRequestId?: string; title?: string; language?: string }) {
+export async function stripeCheckout(i: { churchId: string; kind: 'subscription' | 'design_request' | 'trial'; currency: BillingCurrency; email: string; name: string; plan?: PlanKey; amount: number; promo?: Promo | null; designRequestId?: string; title?: string; language?: string }) {
   const { data: church } = await db().from('churches').select('id, name, stripe_customer_id').eq('id', i.churchId).single()
   const customer = await customerFor(church!, i.email)
   if (!church!.stripe_customer_id) await db().from('churches').update({ stripe_customer_id: customer }).eq('id', i.churchId)
-  const reference = `zd-stripe-${i.kind === 'subscription' ? 'sub' : 'design'}-${randomUUID()}`
+  const reference = `zd-stripe-${i.kind === 'design_request' ? 'design' : i.kind === 'trial' ? 'trial' : 'sub'}-${randomUUID()}`
   const metadata = { ref: reference, church: i.churchId, kind: i.kind, ...(i.plan ? { plan: i.plan } : {}), ...(i.designRequestId ? { request: i.designRequestId } : {}) }
-  const back = i.kind === 'subscription' ? `${env.siteUrl}/dashboard/settings?tab=plan` : `${env.siteUrl}/dashboard/design?tab=team&request=${i.designRequestId ?? ''}`
+  const back = i.kind === 'trial' ? `${env.siteUrl}/dashboard` : i.kind === 'subscription' ? `${env.siteUrl}/dashboard/settings?tab=plan` : `${env.siteUrl}/dashboard/design?tab=team&request=${i.designRequestId ?? ''}`
   const session = await stripe().checkout.sessions.create({
     customer,
     client_reference_id: i.churchId,
     metadata,
-    integration_identifier: integrationId(i.kind === 'subscription' ? 'plans' : 'design'),
-    ...(i.kind === 'subscription'
+    integration_identifier: integrationId(i.kind === 'subscription' ? 'plans' : i.kind),
+    ...(i.kind === 'trial'
+      ? {
+          // 1 now for 7 days of the plan, then the plan's monthly price, charged automatically.
+          mode: 'subscription' as const,
+          line_items: [
+            { price: await planPriceId(i.plan!, i.currency), quantity: 1 },
+            { quantity: 1, price_data: { currency: i.currency.toLowerCase(), unit_amount: toStripeAmount(i.amount, i.currency), product_data: { name: `${TRIAL_DAYS}-day trial`, tax_code: TAX_CODE_SAAS } } },
+          ],
+          subscription_data: { metadata, trial_period_days: TRIAL_DAYS },
+        }
+      : i.kind === 'subscription'
       ? {
           mode: 'subscription' as const,
           line_items: [{ price: await planPriceId(i.plan!, i.currency), quantity: 1 }],
@@ -494,8 +547,8 @@ export async function stripeCheckout(i: { churchId: string; kind: 'subscription'
           // No invoice_creation: with Managed Payments Stripe is merchant of record and sends the receipt/invoice itself.
         }),
     // Fulfilment happens in the webhook; these pages only show the result.
-    success_url: `${back}${back.includes('?') ? '&' : '?'}${i.kind === 'subscription' ? 'billing=success' : 'paid=1'}`,
-    cancel_url: `${back}${back.includes('?') ? '&' : '?'}${i.kind === 'subscription' ? 'billing=failed' : 'paid=0'}`,
+    success_url: `${back}${back.includes('?') ? '&' : '?'}${i.kind === 'trial' ? 'trial=started' : i.kind === 'subscription' ? 'billing=success' : 'paid=1'}`,
+    cancel_url: `${back}${back.includes('?') ? '&' : '?'}${i.kind === 'trial' ? 'trial=failed' : i.kind === 'subscription' ? 'billing=failed' : 'paid=0'}`,
   })
   const { error } = await db().from('online_payments').insert({
     church_id: i.churchId, kind: i.kind, provider: 'stripe', tx_ref: reference, stripe_session_id: session.id, amount: i.amount, currency: i.currency,
@@ -519,9 +572,10 @@ async function completeStripeSession(session: Stripe.Checkout.Session) {
     if (subscription) await stopOtherBilling(p.church_id, customer, subscription)
   })
   if (subscription) {
-    // The real renewal date comes from Stripe (fulfil set one month from now).
-    const end = periodEnd(await stripe().subscriptions.retrieve(subscription))
-    if (end) await db().from('churches').update({ plan_renews_at: end.toISOString() }).eq('id', p.church_id)
+    // The real renewal date comes from Stripe (fulfil set one month from now); a trial ends when Stripe's trial ends.
+    const sub = await stripe().subscriptions.retrieve(subscription)
+    const end = sub.trial_end ? new Date(sub.trial_end * 1000) : periodEnd(sub)
+    if (end) await db().from('churches').update({ plan_renews_at: end.toISOString(), ...(p.kind === 'trial' ? { trial_ends_at: end.toISOString() } : {}) }).eq('id', p.church_id)
   }
 }
 
@@ -552,7 +606,7 @@ async function syncStripeSubscription(sub: Stripe.Subscription, deleted = false)
   const { data: church } = await db().from('churches').select('id').eq('stripe_subscription_id', sub.id).maybeSingle()
   if (!church) return
   const end = periodEnd(sub)
-  const status = deleted || sub.cancel_at_period_end || sub.status === 'canceled' ? 'cancelled' : sub.status === 'active' || sub.status === 'trialing' ? 'active' : sub.status === 'past_due' || sub.status === 'unpaid' ? 'past_due' : null
+  const status = deleted || sub.cancel_at_period_end || sub.status === 'canceled' ? 'cancelled' : sub.status === 'trialing' ? 'trial' : sub.status === 'active' ? 'active' : sub.status === 'past_due' || sub.status === 'unpaid' ? 'past_due' : null
   const plan = planFromPrice(sub.items.data[0]?.price)
   await db()
     .from('churches')
@@ -704,9 +758,10 @@ paymentRoutes.post(
     limit(req, 20)
     const plan = str(req.body?.plan) as PlanKey
     if (!PLAN_PRICE[plan]) throw new HttpError(400, 'Unknown plan')
-    const { data: church } = await db().from('churches').select('id, currency').eq('id', req.caller!.churchId).single()
+    const { data: church } = await db().from('churches').select('id, currency, billing_currency, billing_country, stripe_subscription_id, paystack_customer_code, flw_subscription_email').eq('id', req.caller!.churchId).single()
     const p = await findPromo(str(req.body?.code, 40), plan, church!.id)
-    const base = planPrice(plan, church?.currency)
+    const cur = (await billingFor(church!, req)).currency
+    const base = { currency: cur, amount: PLAN_PRICES[cur][plan] }
     res.json({
       code: p.code,
       kind: p.kind,
@@ -726,10 +781,11 @@ paymentRoutes.post(
   route(async (req, res) => {
     const plan = str(req.body?.plan) as PlanKey
     if (!PLAN_PRICE[plan]) throw new HttpError(400, 'Unknown plan')
-    const { data: church } = await db().from('churches').select('id, name, logo_url, currency').eq('id', req.caller!.churchId).single()
-    // Billed in the church's currency when we have a local price for it; otherwise USD.
-    const base = planPrice(plan, church?.currency)
-    const currency = base.currency
+    const { data: church } = await db().from('churches').select('id, name, logo_url, currency, billing_currency, billing_country, stripe_subscription_id, paystack_customer_code, flw_subscription_email').eq('id', req.caller!.churchId).single()
+    // Billed in the church's currency by location (USD for all of Africa); churches already subscribed keep theirs.
+    const bill = await billingFor(church!, req)
+    const base = { currency: bill.currency, amount: PLAN_PRICES[bill.currency][plan] }
+    let currency = base.currency
     let amount = base.amount
     let planId: string
     const promo = str(req.body?.promo) ? await findPromo(str(req.body.promo), plan, church!.id) : null
@@ -741,7 +797,11 @@ paymentRoutes.post(
       return res.json({ redeemed: true, until: ends })
     }
     const { data: prof } = await db().from('profiles').select('full_name, comm_language').eq('id', req.caller!.userId).maybeSingle()
-    const route = providerFor(church?.currency)
+    const route = providerFor(bill.currency, bill.african)
+    if (route.provider === 'flutterwave' && route.currency !== currency) {
+      currency = route.currency
+      amount = PLAN_PRICES[currency][plan]
+    }
     if (route.provider === 'stripe') {
       const cur = route.currency
       if (promo?.kind === 'percent') {
@@ -793,6 +853,52 @@ paymentRoutes.post(
       meta: { kind: 'subscription', church: church!.id, plan },
       paymentPlan: planId,
       paymentOptions: 'card', // recurring billing needs a card Flutterwave can charge monthly
+    })
+    res.json({ link })
+  }),
+)
+
+/*
+ * Start the 7-day trial: 1 in the church's billing currency ($1, €1, £1, C$1, A$1 — USD for all of Africa).
+ * Stripe: one checkout that charges the 1 now and starts the chosen plan when the trial ends.
+ * Flutterwave (African churches, when set up): a one-off $1 card charge; they subscribe before the trial ends.
+ */
+paymentRoutes.post(
+  '/billing/trial',
+  requireCaller(['admin']),
+  route(async (req, res) => {
+    limit(req, 10)
+    const plan = str(req.body?.plan) as PlanKey
+    if (!PLAN_PRICE[plan]) throw new HttpError(400, 'Unknown plan')
+    const { data: church } = await db()
+      .from('churches')
+      .select('id, name, currency, plan_status, trial_paid_at, billing_currency, billing_country, stripe_subscription_id, paystack_customer_code, flw_subscription_email')
+      .eq('id', req.caller!.churchId)
+      .single()
+    if (!church) throw new HttpError(404, 'Church not found')
+    if (church.plan_status !== 'pending' || church.trial_paid_at) throw new HttpError(409, 'This church has already started its trial — choose a plan in Settings → Plan.')
+    const bill = await billingFor(church, req)
+    const { data: prof } = await db().from('profiles').select('full_name, comm_language').eq('id', req.caller!.userId).maybeSingle()
+    const way = providerFor(bill.currency, bill.african)
+    if (way.provider === 'stripe') {
+      const link = await stripeCheckout({ churchId: church.id, kind: 'trial', currency: way.currency, email: req.caller!.email, name: prof?.full_name ?? '', plan, amount: TRIAL_FEE, language: prof?.comm_language ?? 'en' })
+      return res.json({ link })
+    }
+    const currency = way.provider === 'flutterwave' && isStripeCurrency(way.currency) ? way.currency : 'USD'
+    if (!configured.flutterwave) throw new HttpError(503, 'Card payments are not set up yet. Please contact support.')
+    const txRef = `zd-trial-${randomUUID()}`
+    const { error } = await db().from('online_payments').insert({ church_id: church.id, kind: 'trial', tx_ref: txRef, amount: TRIAL_FEE, currency, plan, name: prof?.full_name ?? '', email: req.caller!.email, language: prof?.comm_language ?? 'en' })
+    if (error) throw error
+    const link = await createCheckout({
+      txRef,
+      amount: TRIAL_FEE,
+      currency,
+      redirectUrl: `${env.apiUrl}/api/payments/return`,
+      customer: { email: req.caller!.email, name: prof?.full_name || church.name },
+      title: `ZionDesk ${TRIAL_DAYS}-day trial`,
+      description: `${PLAN_NAME[plan]} · ${church.name}`,
+      meta: { kind: 'trial', church: church.id, plan },
+      paymentOptions: 'card',
     })
     res.json({ link })
   }),

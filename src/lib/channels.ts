@@ -24,7 +24,7 @@ const planOf = (plan: string | null | undefined): PlanKey => (plan === 'plus' ||
 
 /** `extra`: a monthly amount ZionDesk granted this church (message_allowances); the larger one counts. */
 export function messageLimit(plan: string | null | undefined, status: string | null | undefined, channel: MessageChannel, extra = 0): number | null {
-  if (status === 'expired') return 0
+  if (status === 'expired' || status === 'pending') return 0
   if (status === 'trial') return TRIAL_MESSAGES
   const limit = MESSAGE_LIMIT[planOf(plan)][channel]
   return limit === null ? null : Math.max(limit, extra)

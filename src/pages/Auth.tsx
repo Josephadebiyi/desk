@@ -38,7 +38,7 @@ import { desktopGoogleSignIn } from '../lib/desktop'
 import SundayRundown from './SundayRundown'
 import './auth.css'
 import { tr, useT } from '../i18n'
-import { CHURCH_CURRENCIES, currencyForRegion, formatMoney, guessCurrency, guessRegion, priceWithLocal } from '../lib/currency'
+import { CHURCH_CURRENCIES, currencyForRegion, formatMoney, guessBillingCurrency, guessCurrency, guessRegion, PLAN_PRICES, TRIAL_FEE } from '../lib/currency'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -797,28 +797,15 @@ export function Register() {
                         <small>{t(`auth.planBlurb.${p.id}`)}</small>
                       </span>
                       <span className="auth-plan-price">
-                        {(() => {
-                          const { base, local } = priceWithLocal(p.id, org.currency)
-                          // Billed in naira: naira first. Other local currencies are a guide; the charge is in USD.
-                          return local?.billed ? (
-                            <>
-                              {formatMoney(local.amount, local.currency, locale)} <i className="auth-eur">{formatMoney(base.amount, base.currency, locale)}</i>
-                            </>
-                          ) : local ? (
-                            <>
-                              {formatMoney(base.amount, base.currency, locale)} <i className="auth-eur">≈ {formatMoney(local.amount, local.currency, locale)}</i>
-                            </>
-                          ) : (
-                            formatMoney(base.amount, base.currency, locale)
-                          )
-                        })()}
+                        {/* Charged in the visitor's currency by location (USD across Africa). */}
+                        {formatMoney(PLAN_PRICES[guessBillingCurrency()][p.id], guessBillingCurrency(), locale)}
                         <small>{t('auth.perMo')}</small>
                       </span>
                     </button>
                   ))}
                 </div>
                 <p className="auth-trial-note">
-                  <Check size={15} /> {t('auth.trialNote', { days: 7 })}
+                  <Check size={15} /> {t('auth.trialNote', { days: 7, fee: formatMoney(TRIAL_FEE, guessBillingCurrency(), locale) })}
                 </p>
                 <label className={`auth-check ${errors.terms ? 'has-error' : ''}`}>
                   <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />

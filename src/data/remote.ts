@@ -144,6 +144,7 @@ type ChurchRow = {
   flw_subaccount_id?: string | null
   payout_account?: Settings['payoutAccount']
   plan_status?: Settings['planStatus']
+  billing_currency?: string | null
   plan_renews_at?: string | null
   stripe_customer_id?: string | null
 }
@@ -168,6 +169,7 @@ export const settingsFromRow = (c: ChurchRow): Settings => ({
   payoutAccount: c.payout_account && Object.keys(c.payout_account).length ? c.payout_account : null,
   onlineGiving: Boolean(c.flw_subaccount_id),
   planStatus: c.plan_status,
+  billingCurrency: c.billing_currency ?? null,
   planRenewsAt: c.plan_renews_at ?? null,
   billingPortal: Boolean(c.stripe_customer_id),
   logoUrl: c.logo_url,

@@ -19,7 +19,7 @@ import { useAi } from '../ai/store'
 import { PROVIDERS } from '../ai/providers'
 import { USAGE_LABEL, type ProviderPref, type UsageFeature } from '../ai/types'
 import { LANGS, useT } from '../i18n'
-import { billingCurrency, CHURCH_CURRENCIES, chargeCurrency, formatMoney, planPrice, priceWithLocal } from '../lib/currency'
+import { billingCurrency, CHURCH_CURRENCIES, chargeCurrency, formatMoney, guessBillingCurrency, guessRegion, PLAN_PRICES, type BillingCurrency } from '../lib/currency'
 import { Flag, LangCards } from '../i18n/Flags'
 import { getSignupCode } from '../lib/signupCode'
 import { ONLINE_GIVING } from '../lib/features'
@@ -603,10 +603,15 @@ interface PromoOffer {
 }
 
 const PLANS: { id: PlanId; price: number; points: number }[] = [
-  { id: 'essentials', price: 8, points: 6 },
-  { id: 'plus', price: 19.99, points: 6 },
-  { id: 'max', price: 39.99, points: 6 },
+  { id: 'essentials', price: 8.99, points: 6 },
+  { id: 'plus', price: 21.99, points: 6 },
+  { id: 'max', price: 43.99, points: 6 },
 ]
+
+/** The currency this church pays ZionDesk in: saved at its first payment (by location); churches that subscribed
+ *  before billing-by-location keep their own currency; otherwise the visitor's location decides. */
+const planCurrency = (s: S): BillingCurrency =>
+  s.billingCurrency ? billingCurrency(s.billingCurrency) : s.planStatus === 'active' || s.planStatus === 'past_due' || s.planStatus === 'cancelled' ? billingCurrency(s.currency) : guessBillingCurrency()
 
 function Plan() {
   const { settings, updateSettings, live } = useWorkspace()
@@ -653,7 +658,7 @@ function Plan() {
     if (!code.trim()) return
     setPromoError('')
     setBusy('promo')
-    const results = await Promise.allSettled(PLANS.map((p) => api<PromoOffer>('/billing/promo', { plan: p.id, code: code.trim() })))
+    const results = await Promise.allSettled(PLANS.map((p) => api<PromoOffer>('/billing/promo', { plan: p.id, code: code.trim(), country: guessRegion() })))
     const offers: Partial<Record<PlanId, PromoOffer>> = {}
     results.forEach((r, i) => r.status === 'fulfilled' && (offers[PLANS[i].id] = r.value))
     if (Object.keys(offers).length) setPromo({ code: code.trim().toUpperCase(), offers })
@@ -671,7 +676,7 @@ function Plan() {
     setError('')
     setBusy(plan)
     try {
-      const r = await api<{ link?: string; redeemed?: boolean; until?: string }>('/billing/checkout', { plan, ...(promo?.offers[plan] ? { promo: promo.code } : {}) })
+      const r = await api<{ link?: string; redeemed?: boolean; until?: string }>('/billing/checkout', { plan, country: guessRegion(), ...(promo?.offers[plan] ? { promo: promo.code } : {}) })
       if (r.redeemed) {
         updateSettings({ plan, planStatus: 'active', planRenewsAt: r.until ?? null })
         setRedeemed(r.until ? fmt(r.until) : '')
@@ -736,14 +741,9 @@ function Plan() {
                     <s className="st-was">{formatMoney(promo.offers[p.id]!.price, promo.offers[p.id]!.currency, locale)}</s> {formatMoney(promo.offers[p.id]!.discounted, promo.offers[p.id]!.currency, locale)}
                   </>
                 ) : (
-                  formatMoney(planPrice(p.id, settings.currency).amount, planPrice(p.id, settings.currency).currency, locale)
+                  formatMoney(PLAN_PRICES[planCurrency(settings)][p.id], planCurrency(settings), locale)
                 )}
                 <small>{t('common.perMonth')}</small>
-                {(() => {
-                  // Billed in NGN → show the USD price too; other local currencies are shown for reference (billed in USD).
-                  const { base, local } = priceWithLocal(p.id, settings.currency)
-                  return local ? <small className="st-eur">{local.billed ? formatMoney(base.amount, base.currency, locale) : `≈ ${formatMoney(local.amount, local.currency, locale)}`}</small> : null
-                })()}
               </b>
               {promo?.offers[p.id] && <p className="st-offer">{offerLine(promo.offers[p.id]!)}</p>}
               <ul>
@@ -782,7 +782,7 @@ function Plan() {
         </div>
       )}
       <p className="d-notes">
-        {billingCurrency(settings.currency) === settings.currency ? t('settings.plan.billedIn', { currency: settings.currency }) : t('settings.plan.eurFallback', { currency: settings.currency })}
+        {t('settings.plan.billedIn', { currency: planCurrency(settings) })}
       </p>
       {live && (settings.planStatus === 'active' || settings.planStatus === 'past_due' || (settings.planStatus === 'cancelled' && settings.planRenewsAt && new Date(settings.planRenewsAt) > new Date())) && (
         <div className="st-renew">

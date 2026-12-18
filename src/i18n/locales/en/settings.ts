@@ -120,7 +120,7 @@ export default {
     portal: "Manage billing & invoices",
     status: {
       expired: "Plan ended — choose a plan to continue",
-      trial: 'Free trial',
+      trial: 'Trial',
       active: 'Active subscription',
       past_due: 'Payment overdue',
       cancelled: 'Subscription cancelled',

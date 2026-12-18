@@ -156,7 +156,7 @@ adminRoutes.get(
   route(async (_req, res) => {
     // All at once (they don't depend on each other).
     const [{ data: churches }, { data: pays }, { count: members }, { count: openTickets }, { count: users }, { count: flyers }, { data: promoUse }] = await Promise.all([
-      db().from('churches').select('id, name, plan, plan_status, currency, created_at, trial_ends_at'),
+      db().from('churches').select('id, name, plan, plan_status, currency, billing_currency, created_at, trial_ends_at'),
       db().from('online_payments').select('kind, amount, currency, status, completed_at').eq('status', 'successful').gte('completed_at', monthsAgo(5).toISOString()),
       db().from('members').select('id', { count: 'exact', head: true }),
       db().from('support_tickets').select('id', { count: 'exact', head: true }).neq('status', 'closed'),
@@ -169,7 +169,7 @@ adminRoutes.get(
     // Monthly recurring revenue per currency (active paid plans at list price).
     const mrr: Record<string, number> = {}
     for (const c of list.filter((c) => c.plan_status === 'active')) {
-      const cur = billingCurrency(c.currency)
+      const cur = billingCurrency(c.billing_currency ?? c.currency)
       mrr[cur] = (mrr[cur] ?? 0) + (PLAN_PRICES[cur]?.[c.plan as 'essentials'] ?? 0)
     }
     // Last 6 months: sign-ups and subscription revenue by currency.
@@ -231,7 +231,7 @@ adminRoutes.patch(
     const b = req.body ?? {}
     const patch: Record<string, unknown> = {}
     if (['essentials', 'plus', 'max'].includes(b.plan)) patch.plan = b.plan
-    if (['trial', 'active', 'past_due', 'cancelled', 'expired'].includes(b.plan_status)) patch.plan_status = b.plan_status
+    if (['pending', 'trial', 'active', 'past_due', 'cancelled', 'expired'].includes(b.plan_status)) patch.plan_status = b.plan_status
     for (const k of ['plan_renews_at', 'trial_ends_at'] as const) if (b[k] === null || (typeof b[k] === 'string' && !Number.isNaN(Date.parse(b[k])))) patch[k] = b[k]
     if (!Object.keys(patch).length) throw new HttpError(400, 'Nothing to change')
     const { error } = await db().from('churches').update(patch).eq('id', req.params.id)

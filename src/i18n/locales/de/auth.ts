@@ -57,7 +57,7 @@ const auth: Dict['auth'] = {
   rolePh: 'Rolle wählen',
   previewDash: 'Dashboard ansehen',
   perMo: '/Mon.',
-  trialNote: 'Starte mit {days} Tagen kostenlos – Essentials-Funktionen sind sofort aktiv.',
+  trialNote: 'Deine {days}-tägige Testphase kostet {fee}. Du zahlst sie im nächsten Schritt, sobald dein Konto erstellt ist.',
   agree1: 'Ich stimme den',
   terms: 'Nutzungsbedingungen',
   agree2: 'und der',

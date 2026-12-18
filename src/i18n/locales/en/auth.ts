@@ -56,7 +56,7 @@ export default {
   rolePh: 'Select role',
   previewDash: 'Preview the dashboard',
   perMo: '/mo',
-  trialNote: 'Start with a free {days}-day trial — Essentials features are active right away.',
+  trialNote: 'Your {days}-day trial costs {fee}. You’ll pay it on the next step, after your account is set up.',
   agree1: 'I agree to the ZionDesk',
   terms: 'Terms of Service',
   agree2: 'and',

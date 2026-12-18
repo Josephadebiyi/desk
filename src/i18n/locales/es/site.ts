@@ -3,10 +3,10 @@ const site: Dict['site'] = {
   nav: {
     platform: 'Plataforma', ministries: 'Ministerios', design: 'Estudio de diseño', giving: 'Ofrendas', pricing: 'Precios',
     announceTag: 'Nuevo', announce: 'El Estudio de diseño, las ofrendas en línea y los códigos QR ya están en Ministry Plus.', seePlans: 'Ver planes',
-    login: 'Iniciar sesión', trial: 'Prueba gratis', freeTrial: 'Prueba gratis', openMenu: 'Abrir menú', closeMenu: 'Cerrar menú',
+    login: 'Iniciar sesión', trial: 'Empezar prueba', freeTrial: 'Prueba de 7 días', openMenu: 'Abrir menú', closeMenu: 'Cerrar menú',
   },
   capture: {
-    cta: 'Empezar prueba gratis', invalid: 'Introduce un correo electrónico válido.', placeholder: 'Correo electrónico de tu iglesia', starting: 'Iniciando…',
+    cta: 'Empezar prueba', invalid: 'Introduce un correo electrónico válido.', placeholder: 'Correo electrónico de tu iglesia', starting: 'Iniciando…',
     checkInbox: 'Revisa tu bandeja de entrada', sent: 'Hemos enviado tu panel de prueba de {days} días y el enlace de registro a <b>{email}</b>.',
     ready: 'Tu prueba está lista', preview: 'Modo vista previa: el envío de correos aún no está conectado; estos son los enlaces que enviaríamos a <b>{email}</b>.',
     openDash: 'Abrir panel de prueba', finish: 'Completar registro', seeEmail: 'Ver el correo',
@@ -14,12 +14,12 @@ const site: Dict['site'] = {
   hero: {
     badge: 'Plataforma de gestión para iglesias', h1a: 'Gestiona tu iglesia con eficacia,', h1b: 'siempre',
     sub: 'ZionDesk reúne miembros, ofrendas, eventos, mensajes y folletos en una plataforma inteligente, para que tu equipo dedique menos tiempo a la administración y más al ministerio.',
-    cta: 'Empezar prueba gratis', see: 'Verlo en acción', trial: 'Prueba gratis de {days} días', essentials: 'Essentials activado al instante',
+    cta: 'Empezar prueba', see: 'Verlo en acción', trial: 'Prueba de {days} días por {fee}', essentials: 'Essentials activado al instante',
   },
   banner: {
     kicker: 'Plataforma de gestión para iglesias', h2a: 'Menos administración.', h2b: 'Más', h2c: 'ministerio.',
     sub: 'Miembros, ofrendas, eventos, mensajes y folletos en una sola plataforma, para que tu equipo pase su tiempo con personas, no con hojas de cálculo.',
-    note: '<b>Prueba gratis de {days} días.</b> Essentials activado al instante.',
+    note: '<b>Prueba de {days} días por {fee}.</b> Todas las funciones de tu plan desde el primer día.',
     alt: 'Una mujer adorando durante un culto',
     chat1: '12 visitantes nuevos el domingo. He asignado los seguimientos al equipo de bienvenida.',
     chat2: 'Ofrenda del domingo: <b>{amount}</b> recibidos. Recibos enviados a 96 donantes ✓',
@@ -39,7 +39,7 @@ const site: Dict['site'] = {
     offering: 'Ofrenda del domingo', receipts: '96 recibos enviados', vsLast: '+12 % frente al mes pasado',
     meetWhen: 'Google Meet · mié 19:00', study: 'Estudio bíblico de mitad de semana', invited: '+43 invitados', invites: 'Invitaciones enviadas',
   },
-  stats: { h2: 'Hecho para cada iglesia desde el primer día.', churches: 'Idiomas: cada miembro recibe todo en el suyo', rating: 'Entrega de folletos por nuestro equipo de diseño (Ministry Max)', trial: 'Días de prueba gratis con Essentials', perMonth: 'Al mes para empezar' },
+  stats: { h2: 'Hecho para cada iglesia desde el primer día.', churches: 'Idiomas: cada miembro recibe todo en el suyo', rating: 'Entrega de folletos por nuestro equipo de diseño (Ministry Max)', trial: 'Días de prueba por {fee}, con todas las funciones', perMonth: 'Al mes para empezar' },
   bento: {
     h2a: 'Todo lo que tu iglesia necesita,', pill: 'en un solo lugar',
     sub: 'Sustituye las hojas de cálculo, los grupos de chat y cinco aplicaciones distintas. Un solo acceso para todo tu equipo.',
@@ -48,7 +48,7 @@ const site: Dict['site'] = {
   },
   product: {
     h2: 'Hecho para cómo funcionan realmente las iglesias', sub: 'Un espacio de trabajo unificado para pastores, administradores y cada líder de ministerio.',
-    cta: 'Empezar prueba gratis', pricing: 'Ver precios',
+    cta: 'Empezar prueba', pricing: 'Ver precios',
     views: {
       members: { t: 'Miembros y seguimiento', x: 'Perfiles, familias, equipos de ministerio y seguimientos en un solo lugar.' },
       giving: { t: 'Ofrendas y finanzas', x: 'Diezmos, ofrendas y gastos con informes que encantarán a tu junta.' },
@@ -89,13 +89,13 @@ const site: Dict['site'] = {
     note: 'Enlace de ejemplo: cada iglesia tiene su propia página de ofrendas y sus códigos QR.',
   },
   quotes: {
-    h2: "Qué cambia cuando tu equipo usa ZionDesk", stat: 'idiomas, para que cada miembro te lea en el suyo', join: "Empieza tu prueba gratis",
+    h2: "Qué cambia cuando tu equipo usa ZionDesk", stat: 'idiomas, para que cada miembro te lea en el suyo', join: 'Empieza tu prueba',
     q1: "Cada miembro, familia y recién llegado en un solo lugar, con seguimientos que no se pierden.", r1: "Para pastores",
     q2: "Registros, eventos y mensajes en cinco idiomas, sin hojas de cálculo ni cinco apps distintas.", r2: "Para administradores de la iglesia",
     q3: "Diezmos, ofrendas y gastos registrados una vez, con recibos e informes listos para tu junta.", r3: "Para equipos de finanzas"
   },
   pricing: {
-    kicker: 'Precios', h2: 'Precios sencillos para cada iglesia', sub: 'Empieza con una prueba gratis de {days} días. Cambia de plan cuando quieras.', perMonth: '/mes', local: '≈ {amount}/mes en tu moneda', cta: 'Empezar prueba gratis',
+    kicker: 'Precios', h2: 'Precios sencillos para cada iglesia', sub: 'Prueba cualquier plan {days} días por {fee}. Cambia de plan cuando quieras.', perMonth: '/mes', local: '≈ {amount}/mes en tu moneda', cta: 'Empezar prueba por {fee}',
     essentials: { blurb: 'Gestión completa de la iglesia', badge: '', f: 'Miembros ilimitados|Registro de asistencia con QR los domingos|7 folletos con IA al mes|Gestión de miembros y equipos|Correo ilimitado y 30 mensajes de WhatsApp al mes|Control financiero e informes|Eventos y reuniones en línea|Ellen, tu asistente de IA|Soporte prioritario' },
     plus: { blurb: 'Todo, más diseño y ofrendas', badge: 'Más popular', f: 'Todo lo de Essentials|75 mensajes de WhatsApp y 20 SMS al mes|12 folletos con IA al mes|Estudio de diseño: folletos y carteles|Ofrendas y donaciones en línea|ZionDesk Payments o tu propio banco|Códigos QR para registro, ofrendas y eventos|Página de ofrendas con tu marca|Seguimiento automático tras domingos de ausencia' },
     max: { blurb: 'Todas las funciones + nuestro equipo de diseño', badge: 'Todo incluido', f: 'Todo lo de Ministry Plus|Correo, WhatsApp y SMS ilimitados|Folletos con IA ilimitados|8 solicitudes de flyer al diseñador al mes (extras $10)|Chat directo con tu diseñador|Ellen recoge los detalles y la inspiración|Folletos terminados en 48 horas' },
@@ -107,9 +107,9 @@ const site: Dict['site'] = {
     q3: '¿Es ZionDesk fácil para principiantes?', a3: 'Sí. Tiene una interfaz sencilla, plantillas, una incorporación guiada y tutoriales dentro de la aplicación.',
     q4: '¿Cómo recibimos las ofrendas?', a4: 'Con Ministry Plus eliges: recibir ofrendas mediante ZionDesk Payments o añadir la cuenta bancaria de tu iglesia para que los miembros ofrenden por transferencia.',
     q5: '¿Qué idiomas habla ZionDesk?', a5: 'Inglés, español, francés, alemán y portugués. Cada persona elige el idioma de la aplicación y cada miembro recibe correos y mensajes en su propio idioma.',
-    q6: '¿Hay una prueba gratis?', a6: 'Cada iglesia nueva tiene una prueba gratis de {days} días. Introduce tu correo y te enviamos al instante un panel de prueba y un enlace para completar tu cuenta, con todas las funciones Essentials activadas.',
+    q6: '¿Cómo funciona la prueba?', a6: 'Cada iglesia nueva puede probar cualquier plan durante {days} días por {fee}. Los precios se muestran en tu moneda local (en dólares estadounidenses en toda África). Tras la prueba, tu plan continúa cada mes con la misma tarjeta, salvo que lo canceles en Ajustes → Plan antes de que termine.',
   },
-  final: { h2: 'Empieza hoy tu prueba gratis de {days} días', sub: 'Introduce tu correo: tu panel de prueba llega en segundos.' },
+  final: { h2: 'Empieza tu prueba de {days} días por {fee}', sub: 'Introduce tu correo para crear la cuenta de tu iglesia.' },
   footer: {
     tagline: 'Controla las operaciones de tu iglesia y la productividad de tu equipo en un solo lugar.',
     sub: 'Recibe novedades', subscribe: 'Suscribirme',

@@ -8,11 +8,11 @@ const dash: Dict['dash'] = {
     fix: "Régler le paiement",
     choose: "Choisir un forfait",
     expiredTitle: "Votre forfait est terminé",
-    expiredText: "Votre essai gratuit ou votre abonnement est terminé. Toutes les données de votre église sont en sécurité — choisissez un forfait pour reprendre là où vous en étiez.",
+    expiredText: 'Votre essai ou abonnement est terminé. Toutes les données de votre église sont en sécurité — choisissez une formule pour reprendre là où vous en étiez.',
     askAdmin: "Demandez à l’Administrateur de votre église de choisir un forfait.",
     export: "Télécharger vos données",
   },
-  trial: { tag: 'Essai', left_one: '{count} jour restant', left_other: '{count} jours restants', rest: 'sur votre essai gratuit · Fonctions Essentials actives', finish: 'Terminer l’inscription', hide: 'Masquer' },
+  trial: { tag: 'Essai', left_one: '{count} jour restant', left_other: '{count} jours restants', rest: 'd’essai · toutes les fonctionnalités de votre formule sont actives', finish: 'Terminer l’inscription', hide: 'Masquer' },
   viewingAs: 'Vue en tant que',
   viewingAsHint: 'Voir ce que chaque rôle de l’équipe peut consulter',
   notif: {

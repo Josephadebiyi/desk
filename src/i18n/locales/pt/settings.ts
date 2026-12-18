@@ -121,7 +121,7 @@ const settings: Dict['settings'] = {
     portal: "Gerir pagamentos e faturas",
     status: {
       expired: "Plano terminado — escolha um plano para continuar",
-      trial: 'Avaliação gratuita',
+      trial: 'Avaliação',
       active: 'Subscrição ativa',
       past_due: 'Pagamento em atraso',
       cancelled: 'Subscrição cancelada',

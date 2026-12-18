@@ -8,11 +8,11 @@ const dash: Dict['dash'] = {
     fix: "Zahlung klären",
     choose: "Tarif wählen",
     expiredTitle: "Dein Tarif ist abgelaufen",
-    expiredText: "Deine kostenlose Testphase oder dein Abo ist beendet. Alle Daten deiner Gemeinde sind sicher – wähle einen Tarif, um dort weiterzumachen, wo du aufgehört hast.",
+    expiredText: 'Deine Testphase oder dein Abo ist beendet. Alle Daten deiner Gemeinde sind sicher – wähle einen Tarif, um weiterzumachen.',
     askAdmin: "Bitte den Administrator deiner Gemeinde, einen Tarif zu wählen.",
     export: "Deine Daten herunterladen",
   },
-  trial: { tag: 'Testphase', left_one: 'Noch {count} Tag', left_other: 'Noch {count} Tage', rest: 'in deiner kostenlosen Testphase · Essentials-Funktionen aktiv', finish: 'Konto fertig einrichten', hide: 'Ausblenden' },
+  trial: { tag: 'Testphase', left_one: 'Noch {count} Tag', left_other: 'Noch {count} Tage', rest: 'in der Testphase · alle Funktionen deines Tarifs sind aktiv', finish: 'Konto fertig einrichten', hide: 'Ausblenden' },
   viewingAs: 'Ansicht als',
   viewingAsHint: 'Sieh dir an, was jede Rolle im Team sehen kann',
   notif: {

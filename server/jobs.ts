@@ -125,13 +125,23 @@ async function tellAdmins(churchId: string, churchName: string, kind: 'trialEndi
 export async function runBilling() {
   const now = Date.now()
   const day = 864e5
-  const { data: churches } = await db().from('churches').select('id, name, plan, plan_status, plan_renews_at, trial_ends_at')
+  const { data: churches } = await db().from('churches').select('id, name, plan, plan_status, plan_renews_at, trial_ends_at, stripe_subscription_id')
   const counts = { reminders: 0, pastDue: 0, expired: 0 }
   for (const c of churches ?? []) {
     const renews = c.plan_renews_at ? new Date(c.plan_renews_at).getTime() : null
     const trialEnd = c.trial_ends_at ? new Date(c.trial_ends_at).getTime() : null
     if (c.plan_status === 'trial' && trialEnd) {
       const daysLeft = Math.ceil((trialEnd - now) / day)
+      // Paid trials on Stripe turn into the plan by themselves (Stripe charges and sends its own reminder);
+      // give its first charge two days before treating the trial as ended.
+      if (c.stripe_subscription_id) {
+        if (trialEnd + 2 * day < now) {
+          await db().from('churches').update({ plan_status: 'expired' }).eq('id', c.id).eq('plan_status', 'trial')
+          await tellAdmins(c.id, c.name, 'planExpired')
+          counts.expired++
+        }
+        continue
+      }
       if (daysLeft === 3) {
         await tellAdmins(c.id, c.name, 'trialEnding', { days: 3 })
         counts.reminders++

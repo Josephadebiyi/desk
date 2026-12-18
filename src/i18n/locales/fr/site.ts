@@ -3,10 +3,10 @@ const site: Dict['site'] = {
   nav: {
     platform: 'Plateforme', ministries: 'Ministères', design: 'Studio de design', giving: 'Dons', pricing: 'Tarifs',
     announceTag: 'Nouveau', announce: 'Studio de design, dons en ligne et QR codes arrivent avec Ministry Plus.', seePlans: 'Voir les forfaits',
-    login: 'Connexion', trial: 'Essai gratuit', freeTrial: 'Essai gratuit', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
+    login: 'Connexion', trial: 'Commencer l’essai', freeTrial: 'Essai de 7 jours', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
   },
   capture: {
-    cta: 'Commencer l’essai gratuit', invalid: 'Veuillez saisir une adresse e-mail valide.', placeholder: 'E-mail de votre église', starting: 'Démarrage…',
+    cta: 'Commencer l’essai', invalid: 'Veuillez saisir une adresse e-mail valide.', placeholder: 'E-mail de votre église', starting: 'Démarrage…',
     checkInbox: 'Consultez votre boîte de réception', sent: 'Nous avons envoyé votre tableau de bord d’essai de {days} jours et le lien d’inscription à <b>{email}</b>.',
     ready: 'Votre essai est prêt', preview: 'Mode aperçu — l’envoi d’e-mails n’est pas encore connecté ; voici les liens que nous enverrions à <b>{email}</b>.',
     openDash: 'Ouvrir le tableau de bord', finish: 'Finaliser l’inscription', seeEmail: 'Voir l’e-mail',
@@ -14,12 +14,12 @@ const site: Dict['site'] = {
   hero: {
     badge: 'Plateforme de gestion d’église', h1a: 'Gérez votre église efficacement,', h1b: 'à tout moment',
     sub: 'ZionDesk réunit membres, dons, événements, messages et flyers sur une plateforme intelligente — pour que votre équipe passe moins de temps sur l’administration et plus sur le ministère.',
-    cta: 'Commencer l’essai gratuit', see: 'Voir en action', trial: 'Essai gratuit de {days} jours', essentials: 'Essentials activé immédiatement',
+    cta: 'Commencer l’essai', see: 'Voir en action', trial: 'Essai de {days} jours pour {fee}', essentials: 'Essentials activé immédiatement',
   },
   banner: {
     kicker: 'Plateforme de gestion d’église', h2a: 'Moins d’administration.', h2b: 'Plus de', h2c: 'ministère.',
     sub: 'Membres, dons, événements, messages et flyers sur une seule plateforme — pour que votre équipe passe son temps avec les gens, pas avec des tableurs.',
-    note: '<b>Essai gratuit de {days} jours.</b> Essentials activé immédiatement.',
+    note: '<b>Essai de {days} jours pour {fee}.</b> Toutes les fonctionnalités de votre formule dès le premier jour.',
     alt: 'Une femme en adoration pendant un culte',
     chat1: '12 nouveaux visiteurs dimanche. J’ai confié les suivis à l’équipe d’accueil.',
     chat2: 'Offrande du dimanche : <b>{amount}</b> reçus. Reçus envoyés à 96 donateurs ✓',
@@ -39,7 +39,7 @@ const site: Dict['site'] = {
     offering: 'Offrande du dimanche', receipts: '96 reçus envoyés', vsLast: '+12 % vs le mois dernier',
     meetWhen: 'Google Meet · mer. 19 h', study: 'Étude biblique de semaine', invited: '+43 invités', invites: 'Invitations envoyées',
   },
-  stats: { h2: 'Pensé pour chaque église, dès le premier jour.', churches: 'Langues — chaque membre est contacté dans la sienne', rating: 'Livraison de flyers par notre équipe design (Ministry Max)', trial: 'Jours d’essai gratuit avec Essentials', perMonth: 'Par mois pour commencer' },
+  stats: { h2: 'Pensé pour chaque église, dès le premier jour.', churches: 'Langues — chaque membre est contacté dans la sienne', rating: 'Livraison de flyers par notre équipe design (Ministry Max)', trial: 'Jours d’essai pour {fee}, tout inclus', perMonth: 'Par mois pour commencer' },
   bento: {
     h2a: 'Tout ce dont votre église a besoin,', pill: 'au même endroit',
     sub: 'Remplacez tableurs, groupes de discussion et cinq applications séparées. Un seul accès pour toute votre équipe.',
@@ -48,7 +48,7 @@ const site: Dict['site'] = {
   },
   product: {
     h2: 'Pensé pour le vrai fonctionnement des églises', sub: 'Un espace de travail unique pour pasteurs, administrateurs et chaque responsable de ministère.',
-    cta: 'Commencer l’essai gratuit', pricing: 'Voir les tarifs',
+    cta: 'Commencer l’essai', pricing: 'Voir les tarifs',
     views: {
       members: { t: 'Membres et suivi', x: 'Profils, familles, équipes de ministère et suivis au même endroit.' },
       giving: { t: 'Dons et finances', x: 'Dîmes, offrandes et dépenses avec des rapports que votre conseil appréciera.' },
@@ -89,13 +89,13 @@ const site: Dict['site'] = {
     note: 'Lien d’exemple — chaque église a sa propre page de dons et ses QR codes.',
   },
   quotes: {
-    h2: "Ce qui change quand votre équipe utilise ZionDesk", stat: 'langues, pour que chaque membre vous lise dans la sienne', join: "Commencer l’essai gratuit",
+    h2: "Ce qui change quand votre équipe utilise ZionDesk", stat: 'langues, pour que chaque membre vous lise dans la sienne', join: 'Commencer l’essai',
     q1: "Chaque membre, famille et nouveau venu au même endroit — avec un suivi où personne n’est oublié.", r1: "Pour les pasteurs",
     q2: "Inscriptions, événements et messages en cinq langues, sans tableurs ni cinq applis différentes.", r2: "Pour les administrateurs d’église",
     q3: "Dîmes, offrandes et dépenses saisies une seule fois, avec reçus et rapports prêts pour votre conseil.", r3: "Pour les équipes financières"
   },
   pricing: {
-    kicker: 'Tarifs', h2: 'Des tarifs simples pour chaque église', sub: 'Commencez par un essai gratuit de {days} jours. Changez de forfait à tout moment.', perMonth: '/mois', local: '≈ {amount}/mois dans votre devise', cta: 'Commencer l’essai gratuit',
+    kicker: 'Tarifs', h2: 'Des tarifs simples pour chaque église', sub: 'Essayez n’importe quelle formule {days} jours pour {fee}. Changez de formule à tout moment.', perMonth: '/mois', local: '≈ {amount}/mois dans votre devise', cta: 'Essayer pour {fee}',
     essentials: { blurb: 'Gestion complète de l’église', badge: '', f: 'Membres illimités|Pointage du dimanche par QR code|7 flyers IA par mois|Gestion des membres et des équipes|E-mails illimités et 30 messages WhatsApp par mois|Suivi financier et rapports|Événements et réunions en ligne|Ellen, votre assistante IA|Support prioritaire' },
     plus: { blurb: 'Tout, plus design et dons', badge: 'Le plus populaire', f: 'Tout Essentials|75 messages WhatsApp et 20 SMS par mois|12 flyers IA par mois|Studio de design — flyers et affiches|Dons en ligne|ZionDesk Payments ou votre propre banque|QR codes pour inscriptions, dons et événements|Page de dons à vos couleurs|Suivi automatique après des dimanches manqués' },
     max: { blurb: 'Toutes les fonctions + notre équipe design', badge: 'Tout inclus', f: 'Tout Ministry Plus|E-mails, WhatsApp et SMS illimités|Flyers IA illimités|8 demandes de flyer au graphiste par mois (10 $ la suivante)|Chat direct avec votre designer|Ellen recueille vos détails et votre inspiration|Flyers livrés sous 48 heures' },
@@ -107,9 +107,9 @@ const site: Dict['site'] = {
     q3: 'ZionDesk est-il facile pour les débutants ?', a3: 'Oui. L’interface est simple, avec des modèles, un accompagnement au démarrage et des tutoriels intégrés.',
     q4: 'Comment recevons-nous les dons ?', a4: 'Avec Ministry Plus, vous choisissez : recevoir les dons via ZionDesk Payments, ou ajouter le compte bancaire de votre église pour que les membres donnent directement par virement.',
     q5: 'Quelles langues ZionDesk parle-t-il ?', a5: 'Anglais, espagnol, français, allemand et portugais. Chacun choisit la langue de l’application, et chaque membre reçoit e-mails et messages dans sa propre langue.',
-    q6: 'Y a-t-il un essai gratuit ?', a6: 'Chaque nouvelle église bénéficie d’un essai gratuit de {days} jours. Saisissez votre e-mail : nous vous envoyons aussitôt un tableau de bord d’essai et un lien pour finaliser votre compte, avec toutes les fonctions Essentials activées.',
+    q6: 'Comment fonctionne l’essai ?', a6: 'Chaque nouvelle église peut essayer n’importe quelle formule pendant {days} jours pour {fee}. Les prix s’affichent dans votre devise locale (en dollars américains dans toute l’Afrique). Après l’essai, votre formule continue chaque mois sur la même carte, sauf si vous l’annulez dans Paramètres → Formule avant la fin.',
   },
-  final: { h2: 'Commencez votre essai gratuit de {days} jours dès aujourd’hui', sub: 'Saisissez votre e-mail — votre tableau de bord d’essai arrive en quelques secondes.' },
+  final: { h2: 'Commencez votre essai de {days} jours pour {fee}', sub: 'Saisissez votre e-mail pour créer le compte de votre église.' },
   footer: {
     tagline: 'Pilotez les activités de votre église et la productivité de votre équipe au même endroit.',
     sub: 'Recevoir les nouveautés', subscribe: 'S’abonner',

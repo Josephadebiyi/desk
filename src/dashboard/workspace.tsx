@@ -54,7 +54,9 @@ export interface Settings {
   /** Live: online card/transfer giving is ready. */
   onlineGiving?: boolean
   /** Live: subscription state. */
-  planStatus?: 'trial' | 'active' | 'past_due' | 'cancelled' | 'expired'
+  planStatus?: 'pending' | 'trial' | 'active' | 'past_due' | 'cancelled' | 'expired'
+  /** Live: currency ZionDesk bills this church in, fixed by location at its first payment. */
+  billingCurrency?: string | null
   /** Live: church logo (Supabase storage). */
   logoUrl?: string | null
   planRenewsAt?: string | null

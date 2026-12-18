@@ -13,7 +13,6 @@ import {
   Download,
   HandHeart,
   LayoutDashboard,
-  MailCheck,
   Landmark,
   Mail,
   MessageSquareText,
@@ -33,17 +32,15 @@ import GrainField from './components/GrainField'
 import DashboardPreview from './dashboard/DashboardPreview'
 import { GoogleMeetLogo } from './components/GoogleMeet'
 import { WhatsAppLogo } from './components/WhatsApp'
-import { startTrial, TRIAL_DAYS, type TrialResult } from './lib/trial'
+import { TRIAL_DAYS } from './lib/trial'
 import { Icon3D, IconCanvas, type IconName } from './components/Icons3D'
 import { Flyer, flyerName, flyerSample, FLYER_TEMPLATES, type FlyerId } from './components/Flyers'
 import { Reveal } from './components/ui'
 import { getLocale, useT } from './i18n'
-import { BASE_CURRENCY, formatMoney, guessCurrency, planPrice, priceWithLocal } from './lib/currency'
+import { formatMoney, guessBillingCurrency, PLAN_PRICES, TRIAL_FEE } from './lib/currency'
 import type { PlanKey } from './lib/plans'
 import './landing.css'
 
-/** Escape user text before putting it into a translated HTML string. */
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 /** Whole-dollar marketing amounts in the visitor's number format. */
 const money = (n: number, digits = 0) => new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
 /** A clock time (24h input) in the visitor's format. */
@@ -69,74 +66,29 @@ const PHOTO = {
   communion: 38786011,
 }
 
+/** The trial price in the visitor's currency: $1, €1, £1, C$1 or A$1. */
+const trialFeeText = (locale: string) => formatMoney(TRIAL_FEE, guessBillingCurrency(), locale)
+
 /** The italic half of a headline. */
 function Em({ children }: { children: ReactNode }) {
   return <span className="accent-text">{children}</span>
 }
 
+/** Email box: takes the visitor to sign-up with their email filled in (the trial starts there, for 1 in their currency). */
 function EmailCapture({ cta, dark = false }: { cta?: string; dark?: boolean }) {
-  const { t, commLang } = useT()
+  const { t } = useT()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle')
   const [error, setError] = useState('')
-  const [result, setResult] = useState<TrialResult | null>(null)
 
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setState('error')
       setError(t('site.capture.invalid'))
       return
     }
-    setState('loading')
-    try {
-      setResult(await startTrial(email, commLang))
-      setState('idle')
-    } catch (err) {
-      setState('error')
-      setError(err instanceof Error ? err.message : t('common.somethingWrong'))
-    }
+    navigate(`/register?email=${encodeURIComponent(email.trim())}`)
   }
-
-  if (result)
-    return (
-      <motion.div
-        className={`trial-done ${dark ? 'on-dark' : ''}`}
-        initial={{ opacity: 0, y: 10, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        role="status"
-      >
-        <span className="trial-ico">
-          <MailCheck size={20} />
-        </span>
-        <div>
-          {result.status === 'sent' ? (
-            <>
-              <b>{t('site.capture.checkInbox')}</b>
-              <p dangerouslySetInnerHTML={{ __html: t('site.capture.sent', { days: TRIAL_DAYS, email: esc(email) }) }} />
-            </>
-          ) : (
-            <>
-              <b>{t('site.capture.ready')}</b>
-              <p dangerouslySetInnerHTML={{ __html: t('site.capture.preview', { email: esc(email) }) }} />
-            </>
-          )}
-          <div className="trial-links">
-            <Link className="btn btn-lime btn-sm" to={result.dashboardUrl}>
-              {t('site.capture.openDash')}
-            </Link>
-            <Link className="btn btn-outline btn-sm" to={result.signupUrl}>
-              {t('site.capture.finish')}
-            </Link>
-            {result.status === 'preview' && (
-              <Link className="trial-preview" to={`/email-preview?email=${encodeURIComponent(email)}`}>
-                {t('site.capture.seeEmail')}
-              </Link>
-            )}
-          </div>
-        </div>
-      </motion.div>
-    )
 
   return (
     <form className={`capture ${dark ? 'capture-dark' : ''}`} onSubmit={submit} noValidate>
@@ -147,14 +99,14 @@ function EmailCapture({ cta, dark = false }: { cta?: string; dark?: boolean }) {
         value={email}
         onChange={(e) => {
           setEmail(e.target.value)
-          if (state === 'error') setState('idle')
+          if (error) setError('')
         }}
-        aria-invalid={state === 'error'}
+        aria-invalid={!!error}
       />
-      <button className="btn btn-lime" type="submit" disabled={state === 'loading'}>
-        {state === 'loading' ? t('site.capture.starting') : cta ?? t('site.capture.cta')}
+      <button className="btn btn-lime" type="submit">
+        {cta ?? t('site.capture.cta')}
       </button>
-      {state === 'error' && <span className="capture-error">{error}</span>}
+      {error && <span className="capture-error">{error}</span>}
     </form>
   )
 }
@@ -179,7 +131,7 @@ function DashboardShot() {
 }
 
 function Hero() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const ease = [0.22, 1, 0.36, 1] as const
   return (
     <section className="hero2" id="top">
@@ -228,7 +180,7 @@ function Hero() {
           transition={{ delay: 0.6 }}
         >
           <span>
-            <CircleCheck size={15} /> {t('site.hero.trial', { days: TRIAL_DAYS })}
+            <CircleCheck size={15} /> {t('site.hero.trial', { days: TRIAL_DAYS, fee: trialFeeText(locale) })}
           </span>
           <span>
             <CircleCheck size={15} /> {t('site.hero.essentials')}
@@ -250,7 +202,7 @@ function Hero() {
 /* ───────────────────────── Hero ───────────────────────── */
 
 function PhotoBanner() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const ease = [0.22, 1, 0.36, 1] as const
   return (
     <section className="hero container">
@@ -300,7 +252,7 @@ function PhotoBanner() {
             transition={{ delay: 0.7 }}
           >
             <p className="hero-note">
-              <CircleCheck size={15} /> <span dangerouslySetInnerHTML={{ __html: t('site.banner.note', { days: TRIAL_DAYS }) }} />
+              <CircleCheck size={15} /> <span dangerouslySetInnerHTML={{ __html: t('site.banner.note', { days: TRIAL_DAYS, fee: trialFeeText(locale) }) }} />
             </p>
             <EmailCapture />
           </motion.div>
@@ -501,8 +453,10 @@ function Counter({ to, prefix = '', suffix = '', decimals = 0 }: {
 }
 
 function Stats() {
-  const { t } = useT()
-  const from = planPrice('essentials', BASE_CURRENCY).amount
+  const { t, locale } = useT()
+  const cur = guessBillingCurrency()
+  const from = PLAN_PRICES[cur].essentials
+  const symbol = new Intl.NumberFormat('en', { style: 'currency', currency: cur }).formatToParts(0).find((x) => x.type === 'currency')?.value ?? '$'
   return (
     <section className="section-tight container">
       <Reveal className="center-head small">
@@ -525,11 +479,11 @@ function Stats() {
           <b>
             <Counter to={7} />
           </b>
-          <span>{t('site.stats.trial')}</span>
+          <span>{t('site.stats.trial', { fee: trialFeeText(locale) })}</span>
         </div>
         <div className="stat">
           <b>
-            <Counter to={from} prefix="$" decimals={from % 1 ? 2 : 0} />
+            <Counter to={from} prefix={symbol} decimals={from % 1 ? 2 : 0} />
           </b>
           <span>{t('site.stats.perMonth')}</span>
         </div>
@@ -1210,15 +1164,11 @@ const PLANS = [
 
 function Pricing() {
   const { t, locale } = useT()
-  // Prices are in US dollars; visitors from other regions also see a guide price in their own currency.
-  const [visitorCurrency] = useState(guessCurrency)
-  const localLine = (id: PlanKey) => {
-    const l = priceWithLocal(id, visitorCurrency).local
-    return l ? t('site.pricing.local', { amount: formatMoney(l.amount, l.currency, locale) }) : ''
-  }
+  // Prices in the visitor's currency, by location (AUD, CAD, GBP, EUR, or USD — all of Africa pays in USD).
+  const [currency] = useState(guessBillingCurrency)
   const priceParts = (id: PlanKey) => {
-    const { amount, currency } = planPrice(id, BASE_CURRENCY)
-    const parts = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: amount % 1 ? 2 : 0 }).formatToParts(amount)
+    const amount = PLAN_PRICES[currency][id]
+    const parts = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: currency === 'CAD' || currency === 'AUD' ? 'symbol' : 'narrowSymbol', minimumFractionDigits: amount % 1 ? 2 : 0 }).formatToParts(amount)
     const pick = (types: string[]) => parts.filter((x) => types.includes(x.type)).map((x) => x.value).join('')
     return { symbol: pick(['currency']), whole: pick(['integer', 'group']), cents: amount % 1 ? pick(['decimal', 'fraction']) : '' }
   }
@@ -1229,7 +1179,7 @@ function Pricing() {
         <Reveal className="center-head on-dark">
           <span className="kicker">{t('site.pricing.kicker')}</span>
           <h2>{t('site.pricing.h2')}</h2>
-          <p>{t('site.pricing.sub', { days: TRIAL_DAYS })}</p>
+          <p>{t('site.pricing.sub', { days: TRIAL_DAYS, fee: trialFeeText(locale) })}</p>
         </Reveal>
         <div className="plans">
           {PLANS.map((p, i) => (
@@ -1248,7 +1198,6 @@ function Pricing() {
                   {priceParts(p.id).cents && <em>{priceParts(p.id).cents}</em>}
                   <span>{t('site.pricing.perMonth')}</span>
                 </div>
-                {localLine(p.id) && <p className="plan-local">{localLine(p.id)}</p>}
                 <ul>
                   {t(`site.pricing.${p.id}.f`).split('|').map((f) => (
                     <li key={f}>
@@ -1260,7 +1209,7 @@ function Pricing() {
                   ))}
                 </ul>
                 <Link className={`btn btn-block ${p.tone === 'solid' ? 'btn-ink' : 'btn-white'}`} to={`/register?plan=${p.id}`}>
-                  {t('site.pricing.cta')}
+                  {t('site.pricing.cta', { fee: trialFeeText(locale) })}
                 </Link>
               </div>
             </Reveal>
@@ -1276,7 +1225,7 @@ function Pricing() {
 const FAQS = [1, 2, 3, 4, 5, 6]
 
 function FAQ() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const [open, setOpen] = useState<number | null>(null)
   return (
     <section className="section container" id="faq">
@@ -1306,7 +1255,7 @@ function FAQ() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <p>{t(`site.faq.a${n}`, { days: TRIAL_DAYS })}</p>
+                        <p>{t(`site.faq.a${n}`, { days: TRIAL_DAYS, fee: trialFeeText(locale) })}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -1323,12 +1272,12 @@ function FAQ() {
 /* ───────────────────────── Final CTA + footer ───────────────────────── */
 
 function FinalCTA() {
-  const { t } = useT()
+  const { t, locale } = useT()
   return (
     <section className="final">
       <div className="container final-inner">
         <Reveal>
-          <h2>{t('site.final.h2', { days: TRIAL_DAYS })}</h2>
+          <h2>{t('site.final.h2', { days: TRIAL_DAYS, fee: trialFeeText(locale) })}</h2>
           <p className="final-sub">{t('site.final.sub')}</p>
           <EmailCapture dark />
         </Reveal>

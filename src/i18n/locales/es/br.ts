@@ -106,7 +106,7 @@ const br: Dict['br'] = {
   ownStart: "Crear la cuenta de tu sede",
   ownName: "Nombre de la cuenta",
   ownPlan: "Plan",
-  ownTrial: "Empieza con una prueba gratuita. Elige cómo pagar en Configuración → Plan.",
+  ownTrial: 'Empieza con una prueba de 7 días. Elige cómo pagar en Ajustes → Plan.',
   ownNote: "Es una suscripción aparte que paga tu sede. {church} sigue viendo tus informes mensuales, no tus miembros ni tus mensajes. Las solicitudes de flyers de la sede central siguen siendo de la sede central.",
   ownCreate: "Crear y abrir",
   ownLinked: "{name} está vinculada a {church}. Tus informes mensuales siguen enviándose a la sede central desde este acceso.",

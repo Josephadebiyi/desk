@@ -106,7 +106,7 @@ export default {
   ownStart: "Start your branch account",
   ownName: "Account name",
   ownPlan: "Plan",
-  ownTrial: "Starts with a free trial. Choose how to pay in Settings → Plan.",
+  ownTrial: 'Starts with a 7-day trial. Choose how to pay in Settings → Plan.',
   ownNote: "This is a separate subscription paid by your branch. {church} still sees your monthly reports, not your members or messages. HQ’s flyer requests stay with HQ.",
   ownCreate: "Create and open",
   ownLinked: "{name} is linked to {church}. Your monthly reports still go to HQ from this login.",

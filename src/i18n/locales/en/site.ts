@@ -2,10 +2,10 @@ export default {
   nav: {
     platform: 'Platform', ministries: 'Ministries', design: 'Design Studio', giving: 'Giving', pricing: 'Pricing',
     announceTag: 'New', announce: 'Design Studio, online giving & QR codes are here with Ministry Plus.', seePlans: 'See plans',
-    login: 'Log in', trial: 'Start free trial', freeTrial: 'Free trial', openMenu: 'Open menu', closeMenu: 'Close menu',
+    login: 'Log in', trial: 'Start your trial', freeTrial: '7-day trial', openMenu: 'Open menu', closeMenu: 'Close menu',
   },
   capture: {
-    cta: 'Start free trial', invalid: 'Please enter a valid email address.', placeholder: 'Enter your church email', starting: 'Starting…',
+    cta: 'Start your trial', invalid: 'Please enter a valid email address.', placeholder: 'Enter your church email', starting: 'Starting…',
     checkInbox: 'Check your inbox', sent: 'We sent your {days}-day trial dashboard and sign-up link to <b>{email}</b>.',
     ready: 'Your trial is ready', preview: 'Preview mode — email sending isn’t connected yet, so here are the links we’d email to <b>{email}</b>.',
     openDash: 'Open trial dashboard', finish: 'Finish account setup', seeEmail: 'See the email',
@@ -13,12 +13,12 @@ export default {
   hero: {
     badge: 'Church management platform', h1a: 'Manage church efficiently,', h1b: 'anytime',
     sub: 'ZionDesk brings members, giving, events, messaging and flyers into one smart platform — so your team spends less time on admin and more time on ministry.',
-    cta: 'Start free trial', see: 'See it in action', trial: '{days}-day free trial', essentials: 'Essentials activated instantly',
+    cta: 'Start your trial', see: 'See it in action', trial: '{days}-day trial for {fee}', essentials: 'Essentials activated instantly',
   },
   banner: {
     kicker: 'Church management platform', h2a: 'Less admin.', h2b: 'More', h2c: 'ministry.',
     sub: 'Members, giving, events, messaging and flyers in one simple platform — so your team can spend its time with people, not spreadsheets.',
-    note: '<b>{days}-day free trial.</b> Essentials activated instantly.',
+    note: '<b>{days}-day trial for {fee}.</b> Every feature of your plan, from day one.',
     alt: 'A woman worshipping during a church service',
     chat1: '12 first-time visitors on Sunday. I’ve assigned follow-ups to the welcome team.',
     chat2: 'Sunday offering: <b>{amount}</b> received. Receipts sent to 96 givers ✓',
@@ -38,7 +38,7 @@ export default {
     offering: 'Sunday offering', receipts: '96 receipts sent', vsLast: '+12% vs last month',
     meetWhen: 'Google Meet · Wed 7:00 PM', study: 'Midweek Bible Study', invited: '+43 invited', invites: 'Invites sent',
   },
-  stats: { h2: 'Made for every church, from day one.', churches: 'Languages — every member reached in their own', rating: 'Flyer delivery by our design team (Ministry Max)', trial: 'Day free trial, Essentials included', perMonth: 'Per month to get started' },
+  stats: { h2: 'Made for every church, from day one.', churches: 'Languages — every member reached in their own', rating: 'Flyer delivery by our design team (Ministry Max)', trial: 'Day trial for {fee}, every feature included', perMonth: 'Per month to get started' },
   bento: {
     h2a: 'Everything your church needs,', pill: 'all in one',
     sub: 'Replace the spreadsheets, group chats and five separate apps. One login for your whole ministry team.',
@@ -47,7 +47,7 @@ export default {
   },
   product: {
     h2: 'Built for how churches actually work', sub: 'One unified workspace for pastors, administrators and every ministry leader.',
-    cta: 'Start free trial', pricing: 'See pricing',
+    cta: 'Start your trial', pricing: 'See pricing',
     views: {
       members: { t: 'Members & follow-up', x: 'Profiles, families, ministry teams and follow-ups in one place.' },
       giving: { t: 'Giving & finance', x: 'Tithes, offerings and expenses with reports your board will love.' },
@@ -88,13 +88,13 @@ export default {
     note: 'Example link shown — every church gets its own giving page and QR codes.',
   },
   quotes: {
-    h2: "What changes when your team uses ZionDesk", stat: 'languages, so every member hears from you in theirs', join: "Start your free trial",
+    h2: "What changes when your team uses ZionDesk", stat: 'languages, so every member hears from you in theirs', join: 'Start your trial',
     q1: "Every member, family and newcomer in one place — with follow-ups that don’t slip through the cracks.", r1: "For pastors",
     q2: "Registrations, events and messages in five languages, without spreadsheets or five separate apps.", r2: "For church administrators",
     q3: "Tithes, offerings and expenses recorded once, with receipts and reports ready for your board.", r3: "For finance teams"
   },
   pricing: {
-    kicker: 'Pricing', h2: 'Simple pricing for every church', sub: 'Start with a {days}-day free trial. Change plans anytime.', perMonth: '/month', local: '≈ {amount}/month in your currency', cta: 'Start free trial',
+    kicker: 'Pricing', h2: 'Simple pricing for every church', sub: 'Try any plan for {days} days for {fee}. Change plans anytime.', perMonth: '/month', local: '≈ {amount}/month in your currency', cta: 'Start trial for {fee}',
     essentials: { blurb: 'Complete church management', badge: '', f: 'Unlimited members|Sunday QR check-ins & attendance|7 AI flyers per month|Member & ministry team management|Unlimited email & 30 WhatsApp messages a month|Financial tracking & reporting|Events & online meetings|Ellen, your AI assistant|Priority customer support' },
     plus: { blurb: 'Everything, plus design & giving', badge: 'Most popular', f: 'Everything in Essentials|75 WhatsApp messages & 20 texts a month|12 AI flyers per month|Design Studio — flyers & posters|Online giving & donations|ZionDesk Payments or your own bank|QR codes for sign-up, giving & events|Branded church giving page|Automatic follow-ups after missed Sundays' },
     max: { blurb: 'All features + our design team', badge: 'All features', f: 'Everything in Ministry Plus|Unlimited email, WhatsApp & texts|Unlimited AI flyers|8 designer flyer requests a month (extras $10)|Chat directly with your designer|Ellen gathers your event details & inspiration|Finished flyers delivered within 48 hours' },
@@ -106,9 +106,9 @@ export default {
     q3: 'Is ZionDesk easy for beginners?', a3: 'Yes. We’ve designed it with a user-friendly interface and offer templates, guided onboarding and in-app tutorials.',
     q4: 'How do we receive donations?', a4: 'On Ministry Plus you choose: collect gifts through ZionDesk Payments and receive payouts, or add your own church bank account so members give to you directly by transfer.',
     q5: 'Which languages does ZionDesk speak?', a5: 'English, Spanish, French, German and Portuguese. Each person picks their app language, and every member receives emails and messages in their own language.',
-    q6: 'Is there a free trial?', a6: 'Every new church gets a {days}-day free trial. Enter your email and we instantly send you a trial dashboard and a link to finish creating your account, with all Essentials features activated.',
+    q6: 'How does the trial work?', a6: 'Every new church can try any plan for {days} days for {fee}. Prices are shown in your local currency (US dollars across Africa). After the trial your plan continues each month on the same card, unless you cancel in Settings → Plan before it ends.',
   },
-  final: { h2: 'Start your {days}-day free trial today', sub: 'Enter your email — your trial dashboard arrives in seconds.' },
+  final: { h2: 'Start your {days}-day trial for {fee}', sub: 'Enter your email to create your church’s account.' },
   footer: {
     tagline: 'Control your church operations and team’s productivity in one place.',
     sub: 'Get ministry updates', subscribe: 'Subscribe',

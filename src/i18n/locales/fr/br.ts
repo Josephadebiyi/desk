@@ -106,7 +106,7 @@ const br: Dict['br'] = {
   ownStart: "Créer le compte de votre antenne",
   ownName: "Nom du compte",
   ownPlan: "Forfait",
-  ownTrial: "Commence par un essai gratuit. Choisissez le paiement dans Paramètres → Forfait.",
+  ownTrial: 'Commence par un essai de 7 jours. Choisissez le mode de paiement dans Paramètres → Formule.',
   ownNote: "C’est un abonnement séparé payé par votre antenne. {church} voit toujours vos rapports mensuels, pas vos membres ni vos messages. Les demandes de flyers du siège restent au siège.",
   ownCreate: "Créer et ouvrir",
   ownLinked: "{name} est relié à {church}. Vos rapports mensuels partent toujours au siège depuis cette connexion.",

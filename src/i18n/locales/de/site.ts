@@ -3,10 +3,10 @@ const site: Dict['site'] = {
   nav: {
     platform: 'Plattform', ministries: 'Dienste', design: 'Design-Studio', giving: 'Spenden', pricing: 'Preise',
     announceTag: 'Neu', announce: 'Design-Studio, Online-Spenden & QR-Codes jetzt mit Ministry Plus.', seePlans: 'Tarife ansehen',
-    login: 'Anmelden', trial: 'Kostenlos testen', freeTrial: 'Kostenlos testen', openMenu: 'Menü öffnen', closeMenu: 'Menü schließen',
+    login: 'Anmelden', trial: 'Testphase starten', freeTrial: '7 Tage testen', openMenu: 'Menü öffnen', closeMenu: 'Menü schließen',
   },
   capture: {
-    cta: 'Kostenlos testen', invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.', placeholder: 'E-Mail deiner Gemeinde', starting: 'Wird gestartet…',
+    cta: 'Testphase starten', invalid: 'Bitte gib eine gültige E-Mail-Adresse ein.', placeholder: 'E-Mail deiner Gemeinde', starting: 'Wird gestartet…',
     checkInbox: 'Schau in dein Postfach', sent: 'Wir haben dein {days}-tägiges Test-Dashboard und den Registrierungslink an <b>{email}</b> gesendet.',
     ready: 'Deine Testphase ist bereit', preview: 'Vorschaumodus – der E-Mail-Versand ist noch nicht verbunden; das sind die Links, die wir an <b>{email}</b> senden würden.',
     openDash: 'Test-Dashboard öffnen', finish: 'Registrierung abschließen', seeEmail: 'E-Mail ansehen',
@@ -14,12 +14,12 @@ const site: Dict['site'] = {
   hero: {
     badge: 'Plattform für Gemeindeverwaltung', h1a: 'Gemeinde effizient verwalten,', h1b: 'jederzeit',
     sub: 'ZionDesk vereint Mitglieder, Spenden, Veranstaltungen, Nachrichten und Flyer auf einer smarten Plattform – damit dein Team weniger Zeit mit Verwaltung und mehr Zeit mit Gemeindearbeit verbringt.',
-    cta: 'Kostenlos testen', see: 'In Aktion ansehen', trial: '{days} Tage kostenlos testen', essentials: 'Essentials sofort aktiv',
+    cta: 'Testphase starten', see: 'In Aktion ansehen', trial: '{days} Tage testen für {fee}', essentials: 'Essentials sofort aktiv',
   },
   banner: {
     kicker: 'Plattform für Gemeindeverwaltung', h2a: 'Weniger Verwaltung.', h2b: 'Mehr', h2c: 'Gemeinde.',
     sub: 'Mitglieder, Spenden, Veranstaltungen, Nachrichten und Flyer auf einer einfachen Plattform – damit dein Team Zeit mit Menschen verbringt, nicht mit Tabellen.',
-    note: '<b>{days} Tage kostenlos testen.</b> Essentials sofort aktiv.',
+    note: '<b>{days} Tage testen für {fee}.</b> Alle Funktionen deines Tarifs ab dem ersten Tag.',
     alt: 'Eine Frau beim Lobpreis im Gottesdienst',
     chat1: '12 Erstbesucher am Sonntag. Ich habe die Nachbetreuung dem Willkommensteam zugewiesen.',
     chat2: 'Sonntagskollekte: <b>{amount}</b> eingegangen. Quittungen an 96 Spender gesendet ✓',
@@ -39,7 +39,7 @@ const site: Dict['site'] = {
     offering: 'Sonntagskollekte', receipts: '96 Quittungen gesendet', vsLast: '+12 % ggü. Vormonat',
     meetWhen: 'Google Meet · Mi. 19:00', study: 'Bibelstunde unter der Woche', invited: '+43 eingeladen', invites: 'Einladungen gesendet',
   },
-  stats: { h2: 'Für jede Gemeinde gemacht – vom ersten Tag an.', churches: 'Sprachen – jedes Mitglied wird in seiner erreicht', rating: 'Flyer-Lieferung durch unser Designteam (Ministry Max)', trial: 'Tage kostenlos testen, inkl. Essentials', perMonth: 'Pro Monat für den Einstieg' },
+  stats: { h2: 'Für jede Gemeinde gemacht – vom ersten Tag an.', churches: 'Sprachen – jedes Mitglied wird in seiner erreicht', rating: 'Flyer-Lieferung durch unser Designteam (Ministry Max)', trial: 'Tage testen für {fee}, alles inklusive', perMonth: 'Pro Monat für den Einstieg' },
   bento: {
     h2a: 'Alles, was deine Gemeinde braucht,', pill: 'an einem Ort',
     sub: 'Ersetze Tabellen, Gruppenchats und fünf verschiedene Apps. Ein Login für dein ganzes Team.',
@@ -48,7 +48,7 @@ const site: Dict['site'] = {
   },
   product: {
     h2: 'Gemacht für den echten Gemeindealltag', sub: 'Ein gemeinsamer Arbeitsbereich für Pastoren, Verwaltung und alle Leiter.',
-    cta: 'Kostenlos testen', pricing: 'Preise ansehen',
+    cta: 'Testphase starten', pricing: 'Preise ansehen',
     views: {
       members: { t: 'Mitglieder & Nachbetreuung', x: 'Profile, Familien, Teams und Nachbetreuung an einem Ort.' },
       giving: { t: 'Spenden & Finanzen', x: 'Zehnten, Kollekten und Ausgaben mit Berichten, die deinem Vorstand gefallen.' },
@@ -89,13 +89,13 @@ const site: Dict['site'] = {
     note: 'Beispiellink – jede Gemeinde erhält ihre eigene Spendenseite und QR-Codes.',
   },
   quotes: {
-    h2: "Was sich ändert, wenn dein Team ZionDesk nutzt", stat: 'Sprachen, damit jedes Mitglied dich in seiner liest', join: "Kostenlos testen",
+    h2: "Was sich ändert, wenn dein Team ZionDesk nutzt", stat: 'Sprachen, damit jedes Mitglied dich in seiner liest', join: 'Testphase starten',
     q1: "Alle Mitglieder, Familien und Neuen an einem Ort – mit Nachverfolgung, bei der niemand untergeht.", r1: "Für Pastoren",
     q2: "Anmeldungen, Veranstaltungen und Nachrichten in fünf Sprachen – ohne Tabellen oder fünf verschiedene Apps.", r2: "Für Gemeindeverwaltung",
     q3: "Zehnten, Kollekten und Ausgaben einmal erfasst, mit Belegen und Berichten für deinen Vorstand.", r3: "Für Finanzteams"
   },
   pricing: {
-    kicker: 'Preise', h2: 'Einfache Preise für jede Gemeinde', sub: 'Starte mit {days} Tagen kostenlos. Tarif jederzeit wechseln.', perMonth: '/Monat', local: '≈ {amount}/Monat in deiner Währung', cta: 'Kostenlos testen',
+    kicker: 'Preise', h2: 'Einfache Preise für jede Gemeinde', sub: 'Teste jeden Tarif {days} Tage für {fee}. Tarif jederzeit wechseln.', perMonth: '/Monat', local: '≈ {amount}/Monat in deiner Währung', cta: 'Für {fee} testen',
     essentials: { blurb: 'Komplette Gemeindeverwaltung', badge: '', f: 'Unbegrenzt Mitglieder|Sonntags-Check-in per QR-Code|7 KI-Flyer pro Monat|Mitglieder- & Teamverwaltung|Unbegrenzt E-Mails & 30 WhatsApp-Nachrichten pro Monat|Finanzen & Berichte|Veranstaltungen & Online-Meetings|Ellen, deine KI-Assistentin|Priorisierter Support' },
     plus: { blurb: 'Alles, plus Design & Spenden', badge: 'Am beliebtesten', f: 'Alles aus Essentials|75 WhatsApp-Nachrichten & 20 SMS pro Monat|12 KI-Flyer pro Monat|Design-Studio – Flyer & Plakate|Online-Spenden|ZionDesk Payments oder eigene Bank|QR-Codes für Anmeldung, Spenden & Veranstaltungen|Spendenseite im eigenen Design|Automatische Nachfragen nach verpassten Sonntagen' },
     max: { blurb: 'Alle Funktionen + unser Designteam', badge: 'Alles inklusive', f: 'Alles aus Ministry Plus|Unbegrenzt E-Mail, WhatsApp & SMS|Unbegrenzt KI-Flyer|8 Designer-Flyer-Anfragen pro Monat (weitere 10 $)|Direkter Chat mit deinem Designer|Ellen sammelt Details & Inspiration|Fertige Flyer in 48 Stunden' },
@@ -107,9 +107,9 @@ const site: Dict['site'] = {
     q3: 'Ist ZionDesk einsteigerfreundlich?', a3: 'Ja. Die Oberfläche ist einfach, mit Vorlagen, geführtem Einstieg und Tutorials in der App.',
     q4: 'Wie erhalten wir Spenden?', a4: 'Mit Ministry Plus wählst du: Spenden über ZionDesk Payments empfangen oder das Bankkonto deiner Gemeinde hinterlegen, damit Mitglieder direkt überweisen.',
     q5: 'Welche Sprachen spricht ZionDesk?', a5: 'Englisch, Spanisch, Französisch, Deutsch und Portugiesisch. Jede Person wählt ihre App-Sprache, und jedes Mitglied erhält E-Mails und Nachrichten in seiner eigenen Sprache.',
-    q6: 'Gibt es eine kostenlose Testphase?', a6: 'Jede neue Gemeinde testet {days} Tage kostenlos. Gib deine E-Mail ein und wir senden dir sofort ein Test-Dashboard und einen Link zum Abschließen deines Kontos – mit allen Essentials-Funktionen.',
+    q6: 'Wie funktioniert die Testphase?', a6: 'Jede neue Gemeinde kann jeden Tarif {days} Tage lang für {fee} testen. Die Preise werden in deiner Landeswährung angezeigt (in ganz Afrika in US-Dollar). Nach der Testphase läuft dein Tarif monatlich mit derselben Karte weiter, außer du kündigst vorher unter Einstellungen → Tarif.',
   },
-  final: { h2: 'Starte heute deine {days}-tägige Testphase', sub: 'Gib deine E-Mail ein – dein Test-Dashboard kommt in Sekunden.' },
+  final: { h2: 'Starte deine {days}-tägige Testphase für {fee}', sub: 'Gib deine E-Mail ein, um das Konto deiner Gemeinde zu erstellen.' },
   footer: {
     tagline: 'Steuere Abläufe und Produktivität deiner Gemeinde an einem Ort.',
     sub: 'Neuigkeiten erhalten', subscribe: 'Abonnieren',

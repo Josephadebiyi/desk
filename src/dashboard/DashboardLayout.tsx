@@ -375,6 +375,7 @@ function Paywall() {
 }
 
 const GuidedSetup = lazy(() => import('./GuidedSetup'))
+const TrialGate = lazy(() => import('./TrialGate'))
 
 function Shell() {
   const { loading, live, settings } = useWorkspace()
@@ -393,7 +394,7 @@ function Shell() {
       </div>
     )
   // New churches answer a few questions first; admins can open it again from Settings (?setup=1).
-  const askSetup = new URLSearchParams(search).has('setup') || (live && settings.setupDone === false && settings.planStatus !== 'expired')
+  const askSetup = new URLSearchParams(search).has('setup') || (live && settings.setupDone === false && settings.planStatus !== 'expired' && settings.planStatus !== 'pending')
   if (role === 'admin' && askSetup)
     return (
       <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
@@ -402,7 +403,11 @@ function Shell() {
     )
   return (
     <DashboardFrame>
-      {live && settings.planStatus === 'expired' && !/\/dashboard\/(settings|help)/.test(pathname) ? <Paywall /> : (
+      {live && settings.planStatus === 'pending' && !/\/dashboard\/help/.test(pathname) ? (
+        <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
+          <TrialGate />
+        </Suspense>
+      ) : live && settings.planStatus === 'expired' && !/\/dashboard\/(settings|help)/.test(pathname) ? <Paywall /> : (
         // Pages load on demand; the dashboard frame stays on screen meanwhile.
         <CrashGuard inDashboard>
           <Suspense fallback={<div className="page-loading" aria-busy="true" />}>

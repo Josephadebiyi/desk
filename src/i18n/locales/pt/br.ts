@@ -106,7 +106,7 @@ const br: Dict['br'] = {
   ownStart: "Criar a conta da sua filial",
   ownName: "Nome da conta",
   ownPlan: "Plano",
-  ownTrial: "Começa com um teste gratuito. Escolha como pagar em Definições → Plano.",
+  ownTrial: 'Começa com uma avaliação de 7 dias. Escolha como pagar em Definições → Plano.',
   ownNote: "É uma subscrição à parte paga pela sua filial. A {church} continua a ver os seus relatórios mensais, não os seus membros nem mensagens. Os pedidos de flyers da sede ficam com a sede.",
   ownCreate: "Criar e abrir",
   ownLinked: "{name} está ligada à {church}. Os seus relatórios mensais continuam a ir para a sede a partir deste acesso.",

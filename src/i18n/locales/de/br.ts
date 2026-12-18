@@ -106,7 +106,7 @@ const br: Dict['br'] = {
   ownStart: "Standort-Konto anlegen",
   ownName: "Name des Kontos",
   ownPlan: "Tarif",
-  ownTrial: "Startet mit einer kostenlosen Testphase. Die Zahlung wählst du unter Einstellungen → Tarif.",
+  ownTrial: 'Startet mit einer 7-tägigen Testphase. Zahlungsart unter Einstellungen → Tarif wählen.',
   ownNote: "Das ist ein eigenes Abo, das dein Standort bezahlt. {church} sieht weiterhin deine Monatsberichte, aber nicht deine Mitglieder oder Nachrichten. Die Flyer-Anfragen der Zentrale bleiben bei der Zentrale.",
   ownCreate: "Anlegen und öffnen",
   ownLinked: "{name} ist mit {church} verbunden. Deine Monatsberichte gehen weiterhin über diesen Zugang an die Zentrale.",
