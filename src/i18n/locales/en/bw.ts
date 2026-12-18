@@ -2,7 +2,7 @@ export default {
   title: "Branded WhatsApp",
   sub: "Send WhatsApp messages from your church’s own number and name, with no ZionDesk limit. Meta charges your church directly for the messages.",
   steps: "Takes about 5 minutes: log in with Facebook, choose or create your church’s business, add the number and the code WhatsApp texts you, then add a card for Meta’s charges.",
-  soon: "Coming soon. ZionDesk is finishing its approval with Meta.",
+  soon: "Coming soon.",
   connect: "Connect WhatsApp",
   connecting: "Connecting…",
   ready: "Messages go out from this number, with no ZionDesk limit.",

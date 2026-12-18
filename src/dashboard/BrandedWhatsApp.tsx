@@ -39,6 +39,22 @@ function loadSdk(appId: string) {
   return sdk
 }
 
+/** Whether churches can connect Branded WhatsApp yet (until then the limit message doesn't point to it). */
+export function useBrandedAvailable() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    let live = true
+    api<Status>('/whatsapp/branded').then(
+      (s) => live && setOn(s.available || s.connected),
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  return on
+}
+
 /**
  * Branded WhatsApp: the church connects its own WhatsApp Business number through Meta's signup window.
  * Messages then go out from the church's own number and name, with no ZionDesk limit (Meta bills the church).

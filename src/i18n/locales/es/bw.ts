@@ -2,7 +2,7 @@ export default {
   title: "WhatsApp con tu marca",
   sub: "Envía mensajes de WhatsApp desde el número y el nombre de tu iglesia, sin límite de ZionDesk. Meta cobra los mensajes directamente a tu iglesia.",
   steps: "Tarda unos 5 minutos: inicia sesión con Facebook, elige o crea el negocio de tu iglesia, añade el número y el código que te envía WhatsApp y después una tarjeta para los cargos de Meta.",
-  soon: "Próximamente. ZionDesk está terminando su aprobación con Meta.",
+  soon: "Próximamente.",
   connect: "Conectar WhatsApp",
   connecting: "Conectando…",
   ready: "Los mensajes salen desde este número, sin límite de ZionDesk.",

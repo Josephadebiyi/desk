@@ -1330,7 +1330,7 @@ form .st-dept { padding-left: 0; grid-column: 1 / -1; }
 .bw-main h2 { font-size: 16px; margin: 0; }
 .bw-main p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 680px; }
 .bw-steps { font-size: 13px !important; }
-.bw-soon { color: var(--faint) !important; font-size: 13px !important; }
+.bw-soon { color: var(--faint) !important; font-size: 13px !important; font-weight: 600; }
 .bw-number { color: var(--ink, inherit) !important; }
 .bw-number span { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .bw-state { display: inline-flex; align-items: flex-start; gap: 6px; }

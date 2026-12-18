@@ -2,7 +2,7 @@ export default {
   title: "WhatsApp mit eigener Marke",
   sub: "Sende WhatsApp-Nachrichten von der eigenen Nummer und mit dem Namen deiner Gemeinde – ohne ZionDesk-Limit. Meta berechnet die Nachrichten direkt deiner Gemeinde.",
   steps: "Dauert etwa 5 Minuten: mit Facebook anmelden, das Unternehmen deiner Gemeinde wählen oder anlegen, die Nummer und den Code von WhatsApp eingeben, dann eine Karte für die Meta-Gebühren hinterlegen.",
-  soon: "Bald verfügbar. ZionDesk schließt gerade die Freigabe mit Meta ab.",
+  soon: "Bald verfügbar.",
   connect: "WhatsApp verbinden",
   connecting: "Wird verbunden…",
   ready: "Nachrichten gehen von dieser Nummer raus, ohne ZionDesk-Limit.",
